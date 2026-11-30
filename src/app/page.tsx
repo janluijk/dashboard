@@ -1,77 +1,41 @@
-import { and, asc, desc, eq, gte } from 'drizzle-orm';
-import { getCurrentUser } from '@/lib/auth/session';
-import { db } from '@/lib/db/client';
-import { activities, albums, goals, todos } from '@/lib/db/schema';
-import { startOfWeek, endOfWeek } from '@/lib/week';
-import { Dashboard } from '@/components/Dashboard';
-import { LoginScreen } from '@/components/LoginScreen';
+import Link from 'next/link';
+import { PROJECTS } from '@/lib/projects';
 
-export const dynamic = 'force-dynamic';
-
-export default async function Home() {
-  const user = await getCurrentUser();
-  const isAuthed = !!user;
-  if (!isAuthed) {
-    return <LoginScreen />;
-  }
-
-  const now = new Date();
-  const weekStart = startOfWeek(now);
-  const weekEnd = endOfWeek(now);
-  const ninetyDaysAgo = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000);
-
-  const [recentActivities, allTodos, userGoals, allAlbums] = await Promise.all([
-    db
-      .select()
-      .from(activities)
-      .where(and(eq(activities.userId, user.id), gte(activities.startDate, ninetyDaysAgo)))
-      .orderBy(desc(activities.startDate)),
-    db
-      .select()
-      .from(todos)
-      .where(eq(todos.userId, user.id))
-      .orderBy(desc(todos.createdAt)),
-    db.select().from(goals).where(eq(goals.userId, user.id)),
-    db
-      .select()
-      .from(albums)
-      .where(eq(albums.userId, user.id))
-      .orderBy(asc(albums.listenedOn), asc(albums.position), desc(albums.createdAt)),
-  ]);
-
+export default function Hub() {
   return (
-    <Dashboard
-      user={{
-        id: user.id,
-        firstname: user.firstname,
-        lastname: user.lastname,
-        avatarUrl: user.avatarUrl,
-        lastActivitySyncAt: user.lastActivitySyncAt?.toISOString() ?? null,
-      }}
-      weekStart={weekStart.toISOString()}
-      weekEnd={weekEnd.toISOString()}
-      activities={recentActivities.map((a) => ({
-        ...a,
-        startDate: a.startDate.toISOString(),
-      }))}
-      todos={allTodos.map((t) => ({
-        ...t,
-        createdAt: t.createdAt.toISOString(),
-        completedAt: t.completedAt?.toISOString() ?? null,
-      }))}
-      goals={userGoals}
-      albums={allAlbums.map((a) => ({
-        id: a.id,
-        artist: a.artist,
-        title: a.title,
-        position: a.position,
-        listenedOn: a.listenedOn,
-        rating: a.rating,
-        note: a.note,
-        imageUrl: a.imageUrl,
-        spotifyUrl: a.spotifyUrl,
-        releaseYear: a.releaseYear,
-      }))}
-    />
+    <main className="contours min-h-screen px-5 py-12 sm:px-10">
+      <div className="mx-auto max-w-2xl">
+        <p className="tracked text-xs font-bold">Index</p>
+        <h1 className="mt-3 font-serif text-6xl leading-none sm:text-7xl">Hub</h1>
+        <ul className="mt-12 border-t-2 border-forest">
+          {PROJECTS.map((project, index) => (
+            <li key={project.slug} className="border-b border-forest/30">
+              <ProjectRow index={index + 1} {...project} />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </main>
+  );
+}
+
+function ProjectRow({ index, slug, title, description, isPrivate, isLive }: { index: number } & (typeof PROJECTS)[number]) {
+  const body = (
+    <div className="flex items-baseline gap-4 py-5">
+      <span className="w-8 shrink-0 text-sm font-bold text-trail">{String(index).padStart(2, '0')}</span>
+      <div className="min-w-0 flex-1">
+        <p className="font-serif text-2xl">{title}</p>
+        <p className="mt-1 text-sm opacity-80">{description}</p>
+      </div>
+      <span className="tracked shrink-0 text-[10px] font-bold opacity-70">{isLive ? (isPrivate ? 'privé' : 'open') : 'binnenkort'}</span>
+    </div>
+  );
+  if (!isLive) {
+    return <div className="opacity-50">{body}</div>;
+  }
+  return (
+    <Link href={`/${slug}`} className="block transition hover:bg-sand-deep/70">
+      {body}
+    </Link>
   );
 }

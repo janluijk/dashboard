@@ -4,6 +4,7 @@ import { createSessionToken, SESSION_COOKIE } from '@/lib/auth/session';
 import { db } from '@/lib/db/client';
 import { users } from '@/lib/db/schema';
 import { sql } from 'drizzle-orm';
+import { NEXT_COOKIE, safeNextPath } from '@/lib/auth/next-path';
 
 const STATE_COOKIE = 'dashboard_oauth_state';
 
@@ -67,9 +68,11 @@ export async function GET(req: NextRequest) {
     .returning({ id: users.id });
 
   const sessionToken = await createSessionToken({ userId: row.id });
+  const next = new URL(safeNextPath(req.cookies.get(NEXT_COOKIE)?.value), req.url);
 
-  const res = NextResponse.redirect(home);
+  const res = NextResponse.redirect(next);
   res.cookies.delete(STATE_COOKIE);
+  res.cookies.delete(NEXT_COOKIE);
   res.cookies.set(SESSION_COOKIE, sessionToken, {
     httpOnly: true,
     sameSite: 'lax',

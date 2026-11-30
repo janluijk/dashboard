@@ -1,27 +1,35 @@
 @import "tailwindcss";
 
 :root {
-  --background: #0b0d12;
-  --foreground: #e6e8ee;
-  --card: #14171f;
-  --card-border: #232733;
-  --accent: #fc5200;
-  --muted: #8a92a4;
+  --sand: #ebe2cc;
+  --sand-deep: #e2d6ba;
+  --contour: #b9946a;
+  --forest: #1f3a2c;
+  --trail: #e4592a;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-border: var(--card-border);
-  --color-accent: var(--accent);
-  --color-muted: var(--muted);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-sand: var(--sand);
+  --color-sand-deep: var(--sand-deep);
+  --color-contour: var(--contour);
+  --color-forest: var(--forest);
+  --color-trail: var(--trail);
+  --font-serif: var(--font-serif);
+  --font-mono: var(--font-mono);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans), system-ui, sans-serif;
+  background: var(--sand);
+  color: var(--forest);
+  font-family: var(--font-mono), ui-monospace, monospace;
+}
+
+.contours {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600' viewBox='0 0 600 600'%3E%3Cg fill='none' stroke='%23b9946a' stroke-opacity='.3'%3E%3Cpath d='M300 80c120 0 230 90 220 210s-110 230-230 220S70 400 80 280 180 80 300 80z'/%3E%3Cpath d='M300 130c95 0 175 70 168 160s-85 175-178 168S125 380 130 290 205 130 300 130z'/%3E%3Cpath d='M300 180c70 0 120 50 115 115s-60 120-125 115-110-55-105-120 45-110 115-110z'/%3E%3Cpath d='M300 230c42 0 70 30 66 68s-36 70-74 66-62-32-58-70 24-64 66-64z'/%3E%3Cpath d='M-40 560c120-40 200 20 320-10s210-60 360-20'/%3E%3Cpath d='M-40 20c140 30 220-30 330 0s200 50 350 10'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 600px 600px;
+}
+
+.tracked {
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
 }

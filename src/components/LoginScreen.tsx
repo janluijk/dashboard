@@ -1,17 +1,21 @@
-export function LoginScreen() {
+import Link from 'next/link';
+
+export function LoginScreen({ next }: { next: string }) {
   return (
-    <main className="flex-1 flex items-center justify-center p-8">
-      <div className="max-w-md w-full rounded-2xl border border-[var(--card-border)] bg-[var(--card)] p-8 shadow-xl">
-        <h1 className="text-2xl font-semibold mb-2">Personal Dashboard</h1>
-        <p className="text-[var(--muted)] mb-6 text-sm">
-          Sign in with Strava to load your weekly mileage and workout time, then track study sessions and todos here.
-        </p>
+    <main className="contours flex min-h-screen items-center justify-center p-6">
+      <div className="w-full max-w-sm border-2 border-forest bg-sand p-8">
+        <p className="tracked text-xs font-bold">Privé</p>
+        <h1 className="mt-2 font-serif text-4xl">Even inloggen</h1>
+        <p className="mt-3 text-sm opacity-80">Dit deel leest je runs uit Strava.</p>
         <a
-          href="/api/auth/login"
-          className="inline-flex items-center justify-center w-full rounded-lg bg-[var(--accent)] text-white font-medium px-4 py-3 hover:opacity-90 transition"
+          href={`/api/auth/login?next=${encodeURIComponent(next)}`}
+          className="tracked mt-6 block bg-trail px-4 py-3 text-center text-sm font-bold text-sand transition hover:opacity-90"
         >
-          Connect Strava
+          Verbind Strava
         </a>
+        <Link href="/" className="tracked mt-4 block text-center text-xs opacity-70">
+          ← Hub
+        </Link>
       </div>
     </main>
   );

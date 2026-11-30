@@ -1,23 +1,23 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
-import { Sidebar } from "@/components/Sidebar";
+import type { Metadata, Viewport } from 'next';
+import { Young_Serif, Overpass_Mono } from 'next/font/google';
+import './globals.css';
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+const serif = Young_Serif({ variable: '--font-serif', weight: '400', subsets: ['latin'] });
+const mono = Overpass_Mono({ variable: '--font-mono', subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: "Dashboard",
-  description: "Personal training, music and todo dashboard.",
+  title: 'Hub',
+  description: 'Kleine projecten, één plek.',
+};
+
+export const viewport: Viewport = {
+  themeColor: '#ebe2cc',
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="min-h-full flex">
-        <Sidebar />
-        <div className="flex-1 flex flex-col min-w-0">{children}</div>
-      </body>
+    <html lang="nl" className={`${serif.variable} ${mono.variable} h-full antialiased`}>
+      <body className="min-h-full">{children}</body>
     </html>
   );
 }

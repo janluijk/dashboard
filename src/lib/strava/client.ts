@@ -66,43 +66,45 @@ export async function getStravaClient(userId: number): Promise<StravaClient> {
   return { fetch: call };
 }
 
-export type StravaActivity = {
+export const RUN_SPORT_TYPES = new Set(['Run', 'TrailRun', 'VirtualRun']);
+
+export type StravaSummaryActivity = {
   id: number;
   name: string;
-  type: string;
   sport_type: string;
   distance: number;
   moving_time: number;
-  elapsed_time: number;
-  total_elevation_gain: number;
-  start_date: string;
-  average_heartrate?: number;
-  max_heartrate?: number;
-  manual: boolean;
+  start_date_local: string;
 };
 
-export async function fetchRecentActivities(
-  client: StravaClient,
-  afterEpochSeconds: number,
-): Promise<StravaActivity[]> {
-  const out: StravaActivity[] = [];
-  let page = 1;
-  const perPage = 100;
-  while (true) {
-    const res = await client.fetch(
-      `/athlete/activities?after=${afterEpochSeconds}&per_page=${perPage}&page=${page}`,
-    );
-    const isOk = res.ok;
-    if (!isOk) {
-      throw new Error(`Strava activities fetch failed: ${res.status} ${await res.text()}`);
-    }
-    const batch = (await res.json()) as StravaActivity[];
-    out.push(...batch);
-    const isLastPage = batch.length < perPage;
-    if (isLastPage) {
-      break;
-    }
-    page += 1;
+export type StravaLap = {
+  distance: number;
+  elapsed_time: number;
+  moving_time: number;
+  average_heartrate?: number;
+};
+
+export type StravaDetailedActivity = StravaSummaryActivity & {
+  elapsed_time: number;
+  average_heartrate?: number;
+  laps?: StravaLap[];
+  splits_metric?: StravaLap[];
+};
+
+async function fetchJson<T>(client: StravaClient, path: string): Promise<T> {
+  const res = await client.fetch(path);
+  const isOk = res.ok;
+  if (!isOk) {
+    throw new Error(`Strava fetch ${path} failed: ${res.status} ${await res.text()}`);
   }
-  return out;
+  return (await res.json()) as T;
+}
+
+export async function fetchRecentRuns(client: StravaClient, count: number): Promise<StravaSummaryActivity[]> {
+  const recent = await fetchJson<StravaSummaryActivity[]>(client, '/athlete/activities?per_page=60');
+  return recent.filter((a) => RUN_SPORT_TYPES.has(a.sport_type)).slice(0, count);
+}
+
+export async function fetchActivity(client: StravaClient, id: number): Promise<StravaDetailedActivity> {
+  return fetchJson<StravaDetailedActivity>(client, `/activities/${id}`);
 }
