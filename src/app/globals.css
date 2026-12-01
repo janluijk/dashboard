@@ -46,6 +46,10 @@ body {
   line-height: 1.65;
 }
 
+.article.wide {
+  max-width: none;
+}
+
 .article > * + * {
   margin-top: 1.1em;
 }

@@ -21,3 +21,8 @@ A hub: one Next.js app with one folder per small project. The home page (`src/ap
 ## Stafkaart
 - `src/lib/stafkaart/card-data.ts` turns a Strava activity into a table. Laps 7% faster than the median lap are reps (distance rounded to 100 m, 50 m under 300 m); without reps the km splits form the rows.
 - `src/lib/stafkaart/Card.tsx` is the satori layout (flexbox only, no SVG `<text>`), `render.tsx` loads the fonts from `assets/fonts`.
+
+## Hardlopen
+- `content/hardlopen.md` is the owner's running notebook; `src/lib/hardlopen/notebook.ts` parses it, `src/app/hardlopen/page.tsx` renders it.
+- A claim is a `## S<n> Title` section starting with `- Status:` (open, gesteund, verworpen), `- Zekerheid:`, `- Sinds:`, `- Herzien:` lines, then `### Stelling`, `### Voorspelling`, `### Falsificatie`, `### Waarnemingen`. Other `##` sections render as appendices. HTML comments are ignored; the template sits in one.
+- Write the owner's views as given. Do not correct or soften them; only fix form. Rejected claims stay in the document. Log every change under `## Revisies`.
