@@ -10,7 +10,7 @@ export const PROJECTS: Project[] = [
   {
     slug: 'stafkaart',
     title: 'Stafkaart',
-    description: 'Een kaartje van je laatste run, klaar voor Strava.',
+    description: 'Een tabel van je run, klaar voor Strava.',
     isPrivate: true,
     isLive: true,
   },

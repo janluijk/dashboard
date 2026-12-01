@@ -6,7 +6,7 @@ One Next.js app on Vercel that hosts small personal projects. Every project is a
 
 | Slug | What | Access |
 |---|---|---|
-| `/stafkaart` | Topographic-map style image of a Strava run (laps as peaks), shareable to Strava from the phone | Strava login |
+| `/stafkaart` | Journal-style table of a Strava run (reps or km splits with time, pace, HR), shareable to Strava from the phone | Strava login |
 | `/hardlopen` | Running articles with infographics | Public, not built yet |
 
 ## Stack

@@ -10,17 +10,17 @@ async function loadFont(file: string): Promise<Buffer> {
 
 export async function renderCard(data: CardData): Promise<ImageResponse> {
   const [serif, mono, monoBold] = await Promise.all([
-    loadFont('young-serif-latin-400-normal.ttf'),
-    loadFont('overpass-mono-latin-400-normal.ttf'),
-    loadFont('overpass-mono-latin-700-normal.ttf'),
+    loadFont('stix-two-text-latin-400-normal.ttf'),
+    loadFont('ibm-plex-mono-latin-400-normal.ttf'),
+    loadFont('ibm-plex-mono-latin-600-normal.ttf'),
   ]);
   return new ImageResponse(<Card data={data} />, {
     width: CARD_WIDTH,
     height: CARD_HEIGHT,
     fonts: [
-      { name: 'Young Serif', data: serif, weight: 400, style: 'normal' },
-      { name: 'Overpass Mono', data: mono, weight: 400, style: 'normal' },
-      { name: 'Overpass Mono', data: monoBold, weight: 700, style: 'normal' },
+      { name: 'STIX Two Text', data: serif, weight: 400, style: 'normal' },
+      { name: 'IBM Plex Mono', data: mono, weight: 400, style: 'normal' },
+      { name: 'IBM Plex Mono', data: monoBold, weight: 600, style: 'normal' },
     ],
     headers: { 'Cache-Control': 'private, max-age=300' },
   });

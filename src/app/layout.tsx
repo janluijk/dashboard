@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from 'next';
-import { Young_Serif, Overpass_Mono } from 'next/font/google';
+import { STIX_Two_Text, IBM_Plex_Mono } from 'next/font/google';
 import './globals.css';
 
-const serif = Young_Serif({ variable: '--font-serif', weight: '400', subsets: ['latin'] });
-const mono = Overpass_Mono({ variable: '--font-mono', subsets: ['latin'] });
+const serif = STIX_Two_Text({ variable: '--font-serif', subsets: ['latin'] });
+const mono = IBM_Plex_Mono({ variable: '--font-mono', weight: ['400', '600'], subsets: ['latin'] });
 
 export const metadata: Metadata = {
   title: 'Hub',
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#ebe2cc',
+  themeColor: '#121212',
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

@@ -1,30 +1,28 @@
 import type { StravaDetailedActivity, StravaLap } from '@/lib/strava/client';
 
-export type Segment = {
+type Segment = {
   km: number;
+  seconds: number;
   paceS: number;
   hr: number | null;
   isWork: boolean;
 };
 
-export type Stat = {
-  value: string;
-  label: string;
-  isAccent: boolean;
+export type Row = {
+  distance: string;
+  time: string;
+  pace: string;
+  hr: string;
 };
 
 export type CardData = {
   title: string;
-  dateLabel: string;
   isInterval: boolean;
-  segments: Segment[];
-  labelled: number[];
-  bestIndex: number;
-  stats: Stat[];
+  rows: Row[];
 };
 
 const MIN_LAP_METERS = 50;
-const MIN_SPLIT_METERS = 100;
+const MIN_FULL_SPLIT_KM = 0.5;
 const WORK_PACE_RATIO = 0.93;
 
 export function formatPace(seconds: number): string {
@@ -32,23 +30,45 @@ export function formatPace(seconds: number): string {
   return `${Math.floor(rounded / 60)}:${String(rounded % 60).padStart(2, '0')}`;
 }
 
-export function formatDuration(seconds: number): string {
-  const hours = Math.floor(seconds / 3600);
-  const rest = formatPace(seconds % 3600);
-  const isUnderAnHour = hours === 0;
-  if (isUnderAnHour) {
-    return rest;
-  }
-  return `${hours}:${rest.padStart(5, '0')}`;
-}
-
 export function formatKm(km: number): string {
   return km.toFixed(1).replace('.', ',');
 }
 
+function formatDuration(seconds: number): string {
+  const rounded = Math.round(seconds);
+  const hours = Math.floor(rounded / 3600);
+  const isUnderHour = hours === 0;
+  if (isUnderHour) {
+    return formatPace(rounded);
+  }
+  const rest = rounded % 3600;
+  return `${hours}:${String(Math.floor(rest / 60)).padStart(2, '0')}:${String(rest % 60).padStart(2, '0')}`;
+}
+
+function formatHr(hr: number | null): string {
+  return hr ? String(Math.round(hr)) : '–';
+}
+
+function roundedMeters(km: number): number {
+  const meters = km * 1000;
+  const isShort = meters < 300;
+  if (isShort) {
+    return Math.round(meters / 50) * 50;
+  }
+  return Math.round(meters / 100) * 100;
+}
+
+function distanceLabel(meters: number): string {
+  const isShort = meters < 1000;
+  if (isShort) {
+    return `${meters} m`;
+  }
+  return `${String(meters / 1000).replace('.', ',')} km`;
+}
+
 function toSegment(lap: StravaLap): Segment {
   const km = lap.distance / 1000;
-  return { km, paceS: lap.elapsed_time / km, hr: lap.average_heartrate ?? null, isWork: false };
+  return { km, seconds: lap.elapsed_time, paceS: lap.elapsed_time / km, hr: lap.average_heartrate ?? null, isWork: false };
 }
 
 function median(values: number[]): number {
@@ -70,36 +90,22 @@ function markWork(laps: Segment[]): Segment[] {
   return laps.map((l) => ({ ...l, isWork: l.paceS < threshold }));
 }
 
-function repDistanceLabel(meters: number): string {
-  const isShort = meters < 1000;
-  if (isShort) {
-    return `${Math.round(meters / 100) * 100} M`;
-  }
-  const halfKm = Math.round(meters / 500) / 2;
-  return `${String(halfKm).replace('.', ',')} KM`;
-}
-
 function intervalTitle(work: Segment[]): string {
-  const distances = work.map((w) => w.km * 1000);
-  const typical = median(distances);
-  const isUniform = distances.every((d) => Math.abs(d - typical) / typical <= 0.15);
+  const distances = work.map((w) => roundedMeters(w.km));
+  const isUniform = distances.every((d) => d === distances[0]);
   if (!isUniform) {
-    return `${work.length} REPS`;
+    return `${work.length} intervallen`;
   }
-  return `${work.length} × ${repDistanceLabel(typical)}`;
+  return `${work.length} × ${distanceLabel(distances[0])}`;
 }
 
-function dateLabel(startLocal: string): string {
-  return new Date(startLocal).toLocaleDateString('nl-NL', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    timeZone: 'UTC',
-  });
-}
-
-function fastestIndex(segments: Segment[], candidates: number[]): number {
-  return candidates.reduce((best, i) => (segments[i].paceS < segments[best].paceS ? i : best), candidates[0]);
+function toRow(segment: Segment): Row {
+  return {
+    distance: String(roundedMeters(segment.km)),
+    time: formatDuration(segment.seconds),
+    pace: formatPace(segment.paceS),
+    hr: formatHr(segment.hr),
+  };
 }
 
 export function buildCardData(activity: StravaDetailedActivity, titleOverride?: string | null): CardData {
@@ -108,30 +114,16 @@ export function buildCardData(activity: StravaDetailedActivity, titleOverride?: 
   const work = laps.filter((l) => l.isWork);
   const isInterval = work.length >= 2;
 
-  const splits = (activity.splits_metric ?? []).filter((s) => s.distance >= MIN_SPLIT_METERS).map(toSegment);
-  const fallback = [{ km: totalKm, paceS: activity.moving_time / totalKm, hr: activity.average_heartrate ?? null, isWork: false }];
-  const steadySegments = splits.length > 0 ? splits : fallback;
-  const segments = isInterval ? laps : steadySegments;
+  const splits = (activity.splits_metric ?? []).filter((s) => s.distance >= MIN_FULL_SPLIT_KM * 1000).map(toSegment);
+  const whole: Segment = { km: totalKm, seconds: activity.moving_time, paceS: activity.moving_time / totalKm, hr: activity.average_heartrate ?? null, isWork: false };
+  const shown = isInterval ? work : splits.length > 0 ? splits : [whole];
 
-  const allIndexes = segments.map((_, i) => i);
-  const workIndexes = allIndexes.filter((i) => segments[i].isWork);
-  const bestIndex = fastestIndex(segments, isInterval ? workIndexes : allIndexes);
-  const labelled = isInterval ? workIndexes : [bestIndex];
-
-  const workKm = work.reduce((sum, w) => sum + w.km, 0);
-  const workSeconds = work.reduce((sum, w) => sum + w.paceS * w.km, 0);
-  const pace = isInterval ? workSeconds / workKm : activity.moving_time / totalKm;
-  const heartRate = activity.average_heartrate;
-
-  const stats: Stat[] = [
-    { value: formatKm(totalKm), label: 'km', isAccent: false },
-    { value: formatDuration(activity.moving_time), label: 'tijd', isAccent: false },
-    { value: formatPace(pace), label: isInterval ? 'rep /km' : 'gem /km', isAccent: true },
-    { value: heartRate ? String(Math.round(heartRate)) : '–', label: 'bpm', isAccent: false },
-  ];
-
-  const defaultTitle = isInterval ? intervalTitle(work) : `${formatKm(totalKm)} KM`;
+  const defaultTitle = isInterval ? intervalTitle(work) : `${formatKm(totalKm)} km`;
   const title = titleOverride?.trim() || defaultTitle;
 
-  return { title, dateLabel: dateLabel(activity.start_date_local), isInterval, segments, labelled, bestIndex, stats };
+  return {
+    title,
+    isInterval,
+    rows: shown.map(toRow),
+  };
 }

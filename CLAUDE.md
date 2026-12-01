@@ -9,7 +9,7 @@ A hub: one Next.js app with one folder per small project. The home page (`src/ap
 
 ## Adding a project
 1. Add an entry to `PROJECTS` in `src/lib/projects.ts` (`isLive: false` until it works).
-2. Create `src/app/<slug>/page.tsx`. A project may have its own look; the shared tokens (sand, forest, trail, serif, mono, `.contours`, `.tracked`) are in `src/app/globals.css`.
+2. Create `src/app/<slug>/page.tsx`. A project may have its own look; the shared tokens (paper, paper-deep, ink, muted, rule, accent, serif, mono, `.tracked`, `.data`) are in `src/app/globals.css`. House style: dark with Strava orange (#fc4c02) as the only accent, scientific, STIX Two Text + IBM Plex Mono, tables with a full grid and an orange rule under the header. Long-form pages (articles) wrap their content in `.article`, which styles headings, links, lists, quotes and tables.
 3. Private project: start the page with `getCurrentUser()` and render `<LoginScreen next="/<slug>" />` when there is no user. API routes guard with `requireUser().catch(() => null)` and return 401.
 4. `npm run build` must finish without errors or warnings.
 
@@ -19,5 +19,5 @@ A hub: one Next.js app with one folder per small project. The home page (`src/ap
 - Schema in `src/lib/db/schema.ts` holds only `users`. The Neon database still has the tables of the removed dashboard features (activities, todos, albums, segments, ...). `npm run db:push` will offer to drop them; decide consciously.
 
 ## Stafkaart
-- `src/lib/stafkaart/card-data.ts` turns a Strava activity into card data. Laps 7% faster than the median lap are reps; without reps the km splits form the profile.
+- `src/lib/stafkaart/card-data.ts` turns a Strava activity into a table. Laps 7% faster than the median lap are reps (distance rounded to 100 m, 50 m under 300 m); without reps the km splits form the rows.
 - `src/lib/stafkaart/Card.tsx` is the satori layout (flexbox only, no SVG `<text>`), `render.tsx` loads the fonts from `assets/fonts`.

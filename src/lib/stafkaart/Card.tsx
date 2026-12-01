@@ -1,93 +1,80 @@
-import type { CardData } from './card-data';
-import { formatPace } from './card-data';
+import type { CardData, Row } from './card-data';
 
 export const CARD_WIDTH = 1080;
-export const CARD_HEIGHT = 1350;
+export const CARD_HEIGHT = 1080;
 
-const SAND = '#ebe2cc';
-const CONTOUR = '#b9946a';
-const FOREST = '#1f3a2c';
-const TRAIL = '#e4592a';
+const PAPER = '#121212';
+const HEAD = '#1d1d1d';
+const INK = '#e9e9e4';
+const MUTED = '#8f8f8f';
+const GRID = '#353535';
+const ACCENT = '#fc4c02';
 
-const PROFILE_WIDTH = 880;
-const PROFILE_HEIGHT = 380;
-const GROUND = 330;
-const TOP = 70;
+const PAD = 88;
+const INNER_WIDTH = CARD_WIDTH - PAD * 2;
+const TABLE_GAP = 64;
+const HEAD_HEIGHT = 84;
+const OUTER_RULE = 2;
+const CELL_PAD = 18;
+const MAX_ROW_HEIGHT = 84;
+const SPLITS_PER_GROUP = 14;
+const REPS_PER_GROUP = 24;
+const GROUP_GAP = 40;
+const MONO_ADVANCE = 0.6;
 
-function seededRandom(seed: number): () => number {
-  let state = seed;
-  return () => {
-    state = (state * 16807) % 2147483647;
-    return state / 2147483647;
-  };
-}
-
-function contourPaths(): string[] {
-  const random = seededRandom(48271);
-  const centers: [number, number][] = [
-    [900, 230],
-    [120, 1250],
-  ];
-  const paths: string[] = [];
-  for (const [cx, cy] of centers) {
-    const phase = random() * 6;
-    for (let r = 40; r < 560; r += 30) {
-      let d = '';
-      for (let a = 0; a <= 72; a++) {
-        const t = (a / 72) * Math.PI * 2;
-        const rr = r * (1 + 0.16 * Math.sin(3 * t + phase + r / 90) + 0.09 * Math.cos(5 * t - phase));
-        d += `${a ? 'L' : 'M'}${(cx + Math.cos(t) * rr * 1.25).toFixed(1)},${(cy + Math.sin(t) * rr).toFixed(1)}`;
-      }
-      paths.push(`${d}Z`);
-    }
-  }
-  return paths;
-}
-
-type Peak = { x: number; y: number; pace: string; isBest: boolean };
-
-function profileGeometry(data: CardData) {
-  const totalKm = data.segments.reduce((sum, s) => sum + s.km, 0);
-  const paces = data.segments.map((s) => s.paceS);
-  const slow = Math.max(...paces) + 15;
-  const fast = Math.min(...paces) - 5;
-  const range = Math.max(slow - fast, 1);
-  const points: [number, number][] = [];
-  const peaks: Peak[] = [];
-  let x = 0;
-  data.segments.forEach((segment, index) => {
-    const width = (segment.km / totalKm) * PROFILE_WIDTH;
-    const y = GROUND - ((slow - segment.paceS) / range) * (GROUND - TOP);
-    points.push([x + width * 0.15, y], [x + width * 0.85, y]);
-    const isLabelled = data.labelled.includes(index);
-    if (isLabelled) {
-      peaks.push({ x: x + width / 2, y, pace: formatPace(segment.paceS), isBest: index === data.bestIndex });
-    }
-    x += width;
-  });
-  const line = points.map(([px, py]) => `${px.toFixed(1)},${py.toFixed(1)}`).join(' L');
-  return { line, peaks };
-}
+type Cell = { main: string; extra: string };
+type Column = { label: string; unit: string; weight: number; isRight: boolean; isIndex: boolean; value: (row: Row, index: number) => Cell };
 
 function titleSize(title: string): number {
-  const isShort = title.length <= 9;
+  const isShort = title.length <= 10;
   if (isShort) {
-    return 170;
+    return 128;
   }
-  const isMedium = title.length <= 13;
+  const isMedium = title.length <= 15;
   if (isMedium) {
-    return 124;
+    return 96;
   }
-  return 92;
+  return 72;
+}
+
+function columns(data: CardData): Column[] {
+  const index: Column = { label: data.isInterval ? '#' : 'Km', unit: '', weight: 0.5, isRight: false, isIndex: true, value: (_, i) => ({ main: String(i + 1), extra: '' }) };
+  const distance: Column = { label: 'Afstand', unit: 'm', weight: 1, isRight: true, isIndex: false, value: (r) => ({ main: r.distance, extra: '' }) };
+  const paceWithTime: Column = { label: 'Tempo', unit: 'min/km (tijd)', weight: 2.3, isRight: true, isIndex: false, value: (r) => ({ main: `${r.pace}/km`, extra: `(${r.time})` }) };
+  const pace: Column = { label: 'Tempo', unit: 'min/km', weight: 1.6, isRight: true, isIndex: false, value: (r) => ({ main: `${r.pace}/km`, extra: '' }) };
+  const hr: Column = { label: 'HR', unit: 'bpm', weight: 0.9, isRight: true, isIndex: false, value: (r) => ({ main: r.hr, extra: '' }) };
+  return data.isInterval ? [index, distance, paceWithTime, hr] : [index, pace, hr];
+}
+
+function groupCount(data: CardData): number {
+  const perGroup = data.isInterval ? REPS_PER_GROUP : SPLITS_PER_GROUP;
+  return Math.max(1, Math.ceil(data.rows.length / perGroup));
+}
+
+function rowSpace(data: CardData): number {
+  return CARD_HEIGHT - PAD * 2 - titleSize(data.title) - TABLE_GAP - HEAD_HEIGHT - OUTER_RULE * 2;
+}
+
+function fittingFont(data: CardData, cols: Column[], groupWidth: number): number {
+  const totalWeight = cols.reduce((sum, c) => sum + c.weight, 0);
+  const limits = cols.map((column) => {
+    const width = (groupWidth * column.weight) / totalWeight - CELL_PAD * 2;
+    const chars = Math.max(...data.rows.map((row, i) => {
+      const cell = column.value(row, i);
+      return cell.main.length + cell.extra.length + (cell.extra ? 1 : 0);
+    }));
+    return width / (chars * MONO_ADVANCE);
+  });
+  return Math.min(...limits);
 }
 
 function Title({ title }: { title: string }) {
   const parts = title.split('×');
   return (
-    <div style={{ display: 'flex', fontFamily: 'Young Serif', fontSize: titleSize(title), lineHeight: 0.95, marginTop: 26, letterSpacing: -2 }}>
+    <div style={{ display: 'flex', fontFamily: 'STIX Two Text', fontSize: titleSize(title), lineHeight: 1, height: titleSize(title), letterSpacing: -1 }}>
       {parts.map((part, i) => (
         <div key={i} style={{ display: 'flex' }}>
-          {i > 0 && <span style={{ color: TRAIL, margin: '0 6px' }}>×</span>}
+          {i > 0 && <span style={{ color: ACCENT, margin: '0 18px' }}>×</span>}
           <span>{part.trim()}</span>
         </div>
       ))}
@@ -95,52 +82,61 @@ function Title({ title }: { title: string }) {
   );
 }
 
-export function Card({ data }: { data: CardData }) {
-  const { line, peaks } = profileGeometry(data);
+function Table({ data }: { data: CardData }) {
+  const cols = columns(data);
+  const groups = groupCount(data);
+  const perGroup = Math.ceil(data.rows.length / groups);
+  const rowHeight = Math.min(MAX_ROW_HEIGHT, rowSpace(data) / perGroup);
+  const width = (INNER_WIDTH - GROUP_GAP * (groups - 1)) / groups;
+  const font = Math.floor(Math.min(40, rowHeight * 0.5, fittingFont(data, cols, width)));
+  const headFont = groups > 1 ? 15 : 18;
+  const indexed = data.rows.map((row, index) => ({ row, index }));
+  const grouped = Array.from({ length: groups }, (_, g) => indexed.slice(g * perGroup, (g + 1) * perGroup));
+  const cell = (column: Column, isLast: boolean) => ({
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: column.isRight ? 'flex-end' : 'flex-start',
+    flex: column.weight,
+    height: '100%',
+    padding: `0 ${CELL_PAD}px`,
+    borderRight: isLast ? 'none' : `1px solid ${GRID}`,
+  });
   return (
-    <div style={{ width: CARD_WIDTH, height: CARD_HEIGHT, display: 'flex', position: 'relative', background: SAND, color: FOREST, fontFamily: 'Overpass Mono' }}>
-      <svg width={CARD_WIDTH} height={CARD_HEIGHT} style={{ position: 'absolute', left: 0, top: 0 }}>
-        {contourPaths().map((d, i) => (
-          <path key={i} d={d} fill="none" stroke={CONTOUR} strokeWidth={1.2} strokeOpacity={0.32} />
-        ))}
-      </svg>
-      <div style={{ position: 'absolute', left: 40, top: 40, right: 40, bottom: 40, border: `2px solid ${FOREST}`, display: 'flex' }} />
-      <div style={{ position: 'absolute', left: 100, top: 100, right: 100, bottom: 100, display: 'flex', flexDirection: 'column' }}>
-        <div style={{ display: 'flex', fontSize: 20, fontWeight: 700, letterSpacing: 3.2, textTransform: 'uppercase' }}>{data.dateLabel}</div>
-        <Title title={data.title} />
-        <div style={{ display: 'flex', flex: 1 }} />
-        <div style={{ display: 'flex', position: 'relative', width: PROFILE_WIDTH, height: PROFILE_HEIGHT }}>
-          <svg width={PROFILE_WIDTH} height={PROFILE_HEIGHT} style={{ position: 'absolute', left: 0, top: 0 }}>
-            <defs>
-              <pattern id="hatch" width={10} height={10} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-                <line x1={0} y1={0} x2={0} y2={10} stroke={FOREST} strokeWidth={2} strokeOpacity={0.28} />
-              </pattern>
-            </defs>
-            <path d={`M0,${GROUND} L${line} L${PROFILE_WIDTH},${GROUND} Z`} fill="url(#hatch)" />
-            <path d={`M${line}`} fill="none" stroke={FOREST} strokeWidth={3.5} strokeLinejoin="round" />
-            <line x1={0} x2={PROFILE_WIDTH} y1={GROUND} y2={GROUND} stroke={FOREST} strokeWidth={2} />
-            {peaks.map((peak, i) => (
-              <path key={i} d={`M${peak.x - 9},${peak.y - 20} L${peak.x},${peak.y - 36} L${peak.x + 9},${peak.y - 20} Z`} fill={peak.isBest ? TRAIL : FOREST} />
+    <div style={{ display: 'flex', alignItems: 'flex-start', gap: GROUP_GAP, marginTop: TABLE_GAP }}>
+      {grouped.map((rows, g) => (
+        <div key={g} style={{ display: 'flex', flexDirection: 'column', width, border: `${OUTER_RULE}px solid ${MUTED}` }}>
+          <div style={{ display: 'flex', height: HEAD_HEIGHT, background: HEAD, borderBottom: `${OUTER_RULE}px solid ${ACCENT}`, fontSize: headFont, letterSpacing: 1.5, textTransform: 'uppercase' }}>
+            {cols.map((column, c) => (
+              <div key={column.label} style={{ ...cell(column, c === cols.length - 1), flexDirection: 'column', alignItems: column.isRight ? 'flex-end' : 'flex-start', justifyContent: 'center' }}>
+                <span style={{ fontWeight: 600, color: ACCENT }}>{column.label}</span>
+                <span style={{ color: MUTED, height: headFont * 1.3, textTransform: 'none', letterSpacing: 0 }}>{column.unit}</span>
+              </div>
             ))}
-          </svg>
-          {peaks.map((peak, i) => (
-            <div
-              key={i}
-              style={{ position: 'absolute', left: peak.x - 60, top: peak.y - 70, width: 120, display: 'flex', justifyContent: 'center', fontSize: 21, fontWeight: 700, color: peak.isBest ? TRAIL : FOREST }}
-            >
-              {peak.pace}
+          </div>
+          {rows.map(({ row, index }, r) => (
+            <div key={index} style={{ display: 'flex', height: rowHeight, fontSize: font, borderBottom: r === rows.length - 1 ? 'none' : `1px solid ${GRID}` }}>
+              {cols.map((column, c) => {
+                const value = column.value(row, index);
+                return (
+                  <div key={column.label} style={{ ...cell(column, c === cols.length - 1), color: column.isIndex ? MUTED : INK }}>
+                    <span>{value.main}</span>
+                    {value.extra && <span style={{ color: MUTED, marginLeft: font * MONO_ADVANCE }}>{value.extra}</span>}
+                  </div>
+                );
+              })}
             </div>
           ))}
         </div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: `2px solid ${FOREST}`, paddingTop: 22, marginTop: 28 }}>
-          {data.stats.map((stat) => (
-            <div key={stat.label} style={{ display: 'flex', flexDirection: 'column' }}>
-              <span style={{ fontSize: 40, fontWeight: 700, color: stat.isAccent ? TRAIL : FOREST }}>{stat.value}</span>
-              <span style={{ fontSize: 17, letterSpacing: 2.4, textTransform: 'uppercase', marginTop: 4 }}>{stat.label}</span>
-            </div>
-          ))}
-        </div>
-      </div>
+      ))}
+    </div>
+  );
+}
+
+export function Card({ data }: { data: CardData }) {
+  return (
+    <div style={{ width: CARD_WIDTH, height: CARD_HEIGHT, display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: PAD, background: PAPER, color: INK, fontFamily: 'IBM Plex Mono' }}>
+      <Title title={data.title} />
+      <Table data={data} />
     </div>
   );
 }

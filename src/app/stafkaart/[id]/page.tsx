@@ -27,9 +27,9 @@ export default async function StafkaartRunPage({ params }: { params: Promise<{ i
   const data = buildCardData(activity);
 
   return (
-    <main className="contours min-h-screen px-5 py-8 sm:px-10">
+    <main className="min-h-screen px-5 py-8 sm:px-10">
       <div className="mx-auto max-w-md">
-        <Link href="/stafkaart" className="tracked text-xs font-bold opacity-70">
+        <Link href="/stafkaart" className="tracked text-xs text-muted hover:text-ink">
           ← Runs
         </Link>
         <CardEditor activityId={id} initialTitle={data.title} fileName={`stafkaart-${activity.start_date_local.slice(0, 10)}.png`} />
