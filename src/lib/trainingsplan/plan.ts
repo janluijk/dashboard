@@ -41,149 +41,108 @@ export const RACES: Race[] = [
 export const PACES_SOURCE = 'Schattingen uit de 10 mijl van 60:39, omgerekend met Riegel 1,06.';
 
 export const PACES: Pace[] = [
-  { label: 'Rustig', pace: '5:00–5:40' },
-  { label: 'Marathon (MP)', pace: '~4:00' },
-  { label: 'Drempel', pace: '3:50–3:55' },
+  { label: 'Rustig', pace: '5:00–5:20' },
+  { label: 'Marathon (MP)', pace: '~4:00 doel; sub-3 groep 4:15–4:20' },
+  { label: 'Drempel dinsdag', pace: '3:52–3:58' },
+  { label: 'Drempel donderdag (groep)', pace: '3:50–3:55' },
   { label: 'Halve marathon', pace: '3:47' },
   { label: '15 km', pace: '3:44' },
-  { label: 'Baan (10–15 km)', pace: '3:38–3:45' },
 ];
 
 export const WEEK_TEMPLATE: PlannedSession[] = [
-  { day: 'ma', text: 'Rustig, + kracht' },
-  { day: 'di', text: 'Eigen drempelsessie' },
-  { day: 'wo', text: 'Rustig' },
-  { day: 'do', text: 'Baan met de groep' },
-  { day: 'vr', text: 'Rustig, + kracht' },
-  { day: 'za', text: 'Lange duurloop' },
-  { day: 'zo', text: 'Rustig' },
+  { day: 'ma', text: '13 km rustig + 6×20 s versnellingen, + kracht' },
+  { day: 'di', text: 'Zelf drempel, rustig inlopen, progressief' },
+  { day: 'wo', text: '13 km rustig + 6×20 s versnellingen (vanaf wk 10 + double 3 km)' },
+  { day: 'do', text: 'Groep, stukken op drempeltempo, lang in- en uitlopen' },
+  { day: 'vr', text: '13 km rustig' },
+  { day: 'za', text: 'Lange duurloop 26–32 km (groep), gels oefenen, + kracht (of zo)' },
+  { day: 'zo', text: '13 km rustig (groeit met een double tot 13 + 7 km)' },
 ];
 
-export const PLAN: PlanWeek[] = [
-  {
-    number: 1,
-    start: '2026-12-07',
-    km: 100,
-    isApproximate: true,
-    sessions: [
-      { day: 'di', text: '3×2 km op 3:55, pauze 1 min (rustig als de benen nog pijn doen)' },
-      { day: 'do', text: 'Eigen 12 km progressief 5:10 → 4:20, geen baan' },
-      { day: 'za', text: '26 km rustig' },
-    ],
-  },
-  {
-    number: 2,
-    start: '2026-12-14',
-    km: 110,
-    sessions: [
-      { day: 'di', text: '4×2 km op 3:52' },
-      { day: 'do', text: 'Baan' },
-      { day: 'za', text: '28 km, laatste 6 km op 4:15' },
-    ],
-  },
-  {
-    number: 3,
-    start: '2026-12-21',
-    km: 115,
-    sessions: [
-      { day: 'di', text: '3×3 km op 3:52' },
-      { day: 'do', text: 'Baan of 8×400 op 15 km-tempo' },
-      { day: 'za', text: '30 km met 3×4 km op MP' },
-    ],
-  },
-  {
-    number: 4,
-    start: '2026-12-28',
-    km: 105,
-    isApproximate: true,
-    sessions: [
-      { day: 'di', text: '2×2 km licht' },
-      { day: 'do', text: '15 km, < 56:00 (3:44)', isRace: true },
-      { day: 'za', text: '24 km rustig' },
-    ],
-  },
-  {
-    number: 5,
-    start: '2027-01-04',
-    km: 120,
-    sessions: [
-      { day: 'di', text: '2×5 km op 3:52' },
-      { day: 'do', text: 'Baan' },
-      { day: 'za', text: '32 km, 12 km progressief 4:10 → 4:00' },
-    ],
-  },
-  {
-    number: 6,
-    start: '2027-01-11',
-    km: 120,
-    sessions: [
-      { day: 'di', text: '3×4 km op 3:50' },
-      { day: 'do', text: 'Baan, kort' },
-      { day: 'za', text: '28 km met 2×5 km op MP' },
-    ],
-  },
-  {
-    number: 7,
-    start: '2027-01-18',
-    km: 105,
-    isApproximate: true,
-    sessions: [
-      { day: 'di', text: '4×2 km op 3:50' },
-      { day: 'do', text: '6×1 min vlot' },
-      { day: 'za', text: '8 km + versnellingen' },
-      { day: 'zo', text: 'Halve marathon, < 1:20 (3:47)', isRace: true },
-    ],
-  },
-  {
-    number: 8,
-    start: '2027-01-25',
-    km: 115,
-    sessions: [
-      { day: 'di', text: 'Rustig (herstel na de halve)' },
-      { day: 'do', text: 'Drempel 3×3 km' },
-      { day: 'za', text: '30 km rustig' },
-    ],
-  },
-  {
-    number: 9,
-    start: '2027-02-01',
-    km: 115,
-    isApproximate: true,
-    sessions: [
-      { day: 'di', text: '3×2 km' },
-      { day: 'do', text: 'Rustig' },
-      { day: 'za', text: '8 km + versnellingen' },
-      { day: 'zo', text: 'Asselronde (25 van Apeldoorn), 1:36 (3:50), start 11:30 Loolaan', isRace: true },
-    ],
-  },
-  {
-    number: 10,
-    start: '2027-02-08',
-    km: 125,
-    sessions: [
-      { day: 'di', text: '2×6 km op 3:55' },
-      { day: 'do', text: 'Baan' },
-      { day: 'za', text: '32 km met 2×8 km op MP' },
-    ],
-  },
-  {
-    number: 11,
-    start: '2027-02-15',
-    km: 130,
-    sessions: [
-      { day: 'di', text: '3×5 km op 3:52' },
-      { day: 'do', text: 'Baan' },
-      { day: 'za', text: '35 km, laatste 15 op MP' },
-    ],
-  },
-  {
-    number: 12,
-    start: '2027-02-22',
-    km: 130,
-    sessions: [
-      { day: 'di', text: '10 km doorlopend, 4:00 → 3:52' },
-      { day: 'do', text: 'Baan' },
-      { day: 'za', text: '34 km met 20 km op MP' },
-    ],
-  },
+type WeekRow = [number, string, number, boolean, [Weekday, string, boolean?][]];
+
+const ROWS: WeekRow[] = [
+  [1, '2026-12-07', 110, false, [
+    ['di', '4×2 km op 3:55, pauze 1 min (13 km rustig als de benen nog pijn doen)'],
+    ['do', 'Groep, ~5 km stukken op 3:52–3:58, ~17 km totaal'],
+    ['za', '26 km rustig'],
+  ]],
+  [2, '2026-12-14', 112, false, [
+    ['di', '3×3 km op 3:55, pauze 90 s'],
+    ['do', 'Groep, ~6 km stukken op 3:50–3:55, ~18 km'],
+    ['za', '27 km rustig'],
+  ]],
+  [3, '2026-12-21', 114, false, [
+    ['di', '3×3 km op 3:52'],
+    ['do', 'Groep (of zelf 6×1 km op 3:52), ~18 km'],
+    ['za', '28 km rustig'],
+  ]],
+  [4, '2026-12-28', 112, true, [
+    ['di', '3×2 km op 3:55'],
+    ['do', '15 km, < 56:00 (3:44)', true],
+    ['za', '26 km rustig'],
+  ]],
+  [5, '2027-01-04', 116, false, [
+    ['di', '2×5 km op 3:55, pauze 2 min'],
+    ['do', 'Groep, ~7 km stukken op 3:50–3:55, ~18 km'],
+    ['za', '28 km, laatste 5 km op 4:10'],
+  ]],
+  [6, '2027-01-11', 118, false, [
+    ['di', '3×3 km op 3:52'],
+    ['do', 'Groep, ~6 km stukken op 3:50–3:55'],
+    ['za', '28 km met 3×3 km met de sub-3 groep (4:15–4:20), gels oefenen'],
+  ]],
+  [7, '2027-01-18', 105, true, [
+    ['di', '3×2 km op 3:52'],
+    ['do', '13 km met 5×1 min vlot'],
+    ['za', '8 km + versnellingen (groepsblok 3×3 overslaan)'],
+    ['zo', 'Halve marathon, < 1:20 (3:47)', true],
+  ]],
+  [8, '2027-01-25', 116, false, [
+    ['di', '15 km rustig (herstel na de halve)'],
+    ['do', 'Groep, licht, ~5 km stukken op 3:52–3:58'],
+    ['za', '28–30 km met 3×6 km met de sub-3 groep (4:15–4:20), gels oefenen'],
+  ]],
+  [9, '2027-02-01', 110, true, [
+    ['di', '3×3 km op 3:55'],
+    ['do', '13 km rustig'],
+    ['za', '8 km + versnellingen'],
+    ['zo', 'Asselronde (25 van Apeldoorn), 1:36 (3:50), start 11:30 Loolaan', true],
+  ]],
+  [10, '2027-02-08', 120, false, [
+    ['di', '15 km rustig (herstel na de Asselronde)'],
+    ['do', 'Groep, ~6 km stukken op 3:50–3:55, ~18 km'],
+    ['za', '32 km rustig (groep easy)'],
+  ]],
+  [11, '2027-02-15', 124, false, [
+    ['di', '2×5 km op 3:55'],
+    ['do', 'Groep, licht, ~5 km stukken'],
+    ['za', '30 km met 5-6-7 km: 5 en 6 met de groep, 7 op 4:00, gels oefenen'],
+  ]],
+  [12, '2027-02-22', 128, false, [
+    ['di', '3×3 km op 3:55'],
+    ['do', 'Groep, licht, ~5 km stukken'],
+    ['za', '32 km met 6-8-6 km: 6 en 8 met de groep, laatste 6 op 4:00, gels oefenen'],
+  ]],
+];
+
+export const PLAN: PlanWeek[] = ROWS.map(([number, start, km, isApproximate, sessions]) => ({
+  number,
+  start,
+  km,
+  isApproximate,
+  sessions: sessions.map(([day, text, isRace]) => ({ day, text, isRace })),
+}));
+
+export const OUTLOOK = 'Daarna: wk van 1 mrt piek 130–140 km (za 6 mrt 2×4 km MP met de groep), vanaf 8 mrt taperen naar de marathon op 20 mrt.';
+
+export const STRENGTH_DAYS = 'za of zo (na de lange duurloop) en ma, sportschool';
+
+export const STRENGTH_ROUTINE: string[] = [
+  'Calf raise, gebogen knie (soleus): 3×10–12, zwaar',
+  'Calf raise, gestrekte knie: 3×10–12, zwaar',
+  'Split squat: 3×8 per been',
+  'Glute bridge of hip thrust: 3×8–10',
+  'Roemeense deadlift (RDL): 3×8',
+  'Side plank: 2×30 s per kant',
 ];
