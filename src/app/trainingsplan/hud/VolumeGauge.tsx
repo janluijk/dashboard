@@ -1,7 +1,5 @@
 'use client';
 
-import type { CSSProperties } from 'react';
-import type { HeroDay } from '@/lib/trainingsplan/view';
 import { CountUp, formatDecimal } from './CountUp';
 
 const SIZE = 260;
@@ -17,7 +15,6 @@ type GaugeProps = {
   planKm: number | null;
   planLabel: string;
   weekLabel: string;
-  days: HeroDay[];
   longestKm: number;
   runCount: number;
   recentAverageKm: number | null;
@@ -67,8 +64,7 @@ function Ticks() {
   );
 }
 
-export function VolumeGauge({ km, planKm, planLabel, weekLabel, days, longestKm, runCount, recentAverageKm }: GaugeProps) {
-  const maxDayKm = Math.max(1, ...days.map((day) => day.km));
+export function VolumeGauge({ km, planKm, planLabel, weekLabel, longestKm, runCount, recentAverageKm }: GaugeProps) {
   const planAngle = planKm === null ? null : angleFor(planKm);
   const planInner = planAngle === null ? null : pointAt(planAngle, RADIUS - 14);
   const planOuter = planAngle === null ? null : pointAt(planAngle, RADIUS + 8);
@@ -117,22 +113,7 @@ export function VolumeGauge({ km, planKm, planLabel, weekLabel, days, longestKm,
           <span className="hud-label mt-2">km · {weekLabel}</span>
         </div>
       </div>
-      <div className="mt-1 grid grid-cols-7 gap-1.5" aria-label="Km per dag deze week">
-        {days.map((day, index) => {
-          const height = day.km > 0 ? Math.max(6, (day.km / maxDayKm) * 44) : 2;
-          const tone = day.isToday ? 'bg-accent' : day.isFuture ? 'bg-rule' : day.km > 0 ? 'bg-ink/80' : 'bg-rule';
-          return (
-            <div key={day.date} className="flex flex-col items-center" title={`${day.weekday}: ${formatDecimal(day.km, 1)} km`}>
-              <div className="flex h-12 w-full items-end justify-center">
-                <div className={`hud-grow w-3 rounded-t-[3px] ${tone}`} style={{ height, '--i': index } as CSSProperties} />
-              </div>
-              <span className={`data mt-1 text-[10px] ${day.isToday ? 'text-accent' : 'text-muted'}`}>{day.weekday}</span>
-              <span className="data text-[10px] text-ink">{day.km > 0 ? formatDecimal(day.km, 0) : '·'}</span>
-            </div>
-          );
-        })}
-      </div>
-      <dl className="mt-4 grid grid-cols-3 border-t border-rule pt-3 text-center">
+      <dl className="mt-6 grid grid-cols-3 border-t border-rule pt-5 text-center">
         <div>
           <dt className="hud-label">Langste</dt>
           <dd className="data mt-1 text-sm">{formatDecimal(longestKm, 1)}</dd>
@@ -146,12 +127,6 @@ export function VolumeGauge({ km, planKm, planLabel, weekLabel, days, longestKm,
           <dd className="data mt-1 text-sm">{recentAverageKm === null ? '–' : formatDecimal(recentAverageKm, 0)}</dd>
         </div>
       </dl>
-      {planKm === null ? null : (
-        <p className="data mt-3 flex items-center justify-center gap-2 text-[11px] text-muted">
-          <span className="inline-block h-3 w-[2px] bg-ink" />
-          {planLabel}: {planKm} km
-        </p>
-      )}
     </div>
   );
 }

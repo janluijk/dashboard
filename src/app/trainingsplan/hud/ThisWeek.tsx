@@ -51,45 +51,13 @@ function DayRow({ day, maxKm }: { day: WeekDayRow; maxKm: number }) {
   );
 }
 
-export function ThisWeekPanel({ week }: { week: ThisWeek }) {
+export function DayList({ week }: { week: ThisWeek }) {
   const maxKm = Math.max(20, ...week.days.map((day) => day.actual?.km ?? 0));
-  const share = week.plannedKm ? Math.min(100, (week.doneKm / week.plannedKm) * 100) : null;
   return (
-    <div className="hud-panel @container h-full p-4 sm:p-5">
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div>
-          <p className="hud-label text-accent">{week.weekNumber ? `Week ${week.weekNumber}` : 'Aanloop'} · {week.rangeLabel}</p>
-          <p className="mt-2 flex items-baseline gap-2">
-            <span className="hud-figure text-4xl text-ink">{formatKm(week.doneKm)}</span>
-            <span className="data text-sm text-muted">
-              / {week.plannedKm ? `${week.isApproximate ? '~' : ''}${week.plannedKm} km plan` : 'geen weekplan'}
-            </span>
-          </p>
-        </div>
-        <div className="flex items-center gap-2" aria-label={`Kracht ${week.strengthCount} van ${week.strengthTarget}`}>
-          <span className="hud-label">Kracht</span>
-          <span className="flex gap-1">
-            {Array.from({ length: Math.max(week.strengthTarget, week.strengthCount) }, (_, index) => (
-              <span key={index} className={`inline-block h-2.5 w-2.5 ${index < week.strengthCount ? 'bg-accent shadow-[0_0_8px_rgba(252,76,2,0.6)]' : 'border border-muted'}`} />
-            ))}
-          </span>
-          <span className="data text-[11px] text-ink">
-            {week.strengthCount}/{week.strengthTarget}
-          </span>
-          <span className="hud-label ms-3">Runs</span>
-          <span className="data text-[11px] text-ink">{week.runCount}</span>
-        </div>
-      </div>
-      {share === null ? null : (
-        <div className="relative mt-3 h-1.5 bg-[#262626]">
-          <div className="hud-grow-x h-1.5 bg-accent shadow-[0_0_10px_rgba(252,76,2,0.5)]" style={{ width: `${share}%` }} />
-        </div>
-      )}
-      <ol className="mt-3">
-        {week.days.map((day) => (
-          <DayRow key={day.plan.date} day={day} maxKm={maxKm} />
-        ))}
-      </ol>
-    </div>
+    <ol className="@container mt-4">
+      {week.days.map((day) => (
+        <DayRow key={day.plan.date} day={day} maxKm={maxKm} />
+      ))}
+    </ol>
   );
 }

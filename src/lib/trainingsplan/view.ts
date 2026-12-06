@@ -1,7 +1,7 @@
 import { formatKm, formatPace } from '@/lib/stafkaart/card-data';
 import { fetchIntervals, type IcuActivity, type IcuWellness } from './intervals';
 import { OUTLOOK_WEEKS } from './outlook';
-import { BLOCK_START, BLOCK_WEEKS, LTHR, PLAN, RACES, type PlannedSession, type Race } from './plan';
+import { BLOCK_START, BLOCK_WEEKS, LTHR, PACES, PLAN, RACES, WEEK_TEMPLATE, type PlannedSession, type Race } from './plan';
 import {
   addDays,
   blockEnd,
@@ -319,6 +319,53 @@ export async function buildKeySessions(activities: IcuActivity[], today: string,
       };
     }),
   );
+}
+
+export type PaceMark = { from: number; to: number; note: string };
+
+export type PaceRung = { label: string; text: string; marks: PaceMark[] };
+
+const PACE_TOKEN = /\d:\d{2}/g;
+
+function secondsOfPace(token: string): number {
+  const [minutes, seconds] = token.split(':').map(Number);
+  return minutes * 60 + seconds;
+}
+
+export function buildPaceLadder(): PaceRung[] {
+  return PACES.map((pace) => ({
+    label: pace.label,
+    text: pace.pace,
+    marks: pace.pace.split(';').flatMap((part) => {
+      const seconds = (part.match(PACE_TOKEN) ?? []).map(secondsOfPace);
+      const isEmpty = seconds.length === 0;
+      if (isEmpty) {
+        return [];
+      }
+      const note = part.replace(/~?\d:\d{2}(?:–\d:\d{2})?/g, '').trim();
+      return [{ from: Math.min(...seconds), to: Math.max(...seconds), note }];
+    }),
+  }));
+}
+
+export type RhythmKind = 'easy' | 'quality' | 'long';
+
+export type RhythmDay = { day: string; kind: RhythmKind; short: string; text: string };
+
+function rhythmKind(text: string): RhythmKind {
+  if (/lange duurloop/i.test(text)) {
+    return 'long';
+  }
+  return /drempel|groep|×1 km/i.test(text) ? 'quality' : 'easy';
+}
+
+export function buildWeekRhythm(): RhythmDay[] {
+  return WEEK_TEMPLATE.map((session) => ({
+    day: session.day,
+    kind: rhythmKind(session.text),
+    short: session.text.replace(/\([^)]*\)/g, '').split(/,| \+ /)[0].trim(),
+    text: session.text,
+  }));
 }
 
 function formOf(ctl: number | null, atl: number | null): number | null {

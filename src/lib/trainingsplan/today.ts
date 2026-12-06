@@ -33,6 +33,7 @@ export type DayPlan = {
   double: string | null;
   strength: string | null;
   paces: Pace[];
+  plannedKm: [number, number] | null;
 };
 
 export type DayActual = {
@@ -141,6 +142,16 @@ function strengthFor(weekday: Weekday, isRace: boolean): string | null {
   return isWeekend ? 'Kracht, za of zo na de lange duurloop' : null;
 }
 
+export type StrengthSlot = { weekday: Weekday; kind: 'fixed' | 'either' | null };
+
+export function strengthSlots(): StrengthSlot[] {
+  return WEEKDAYS.map((weekday) => {
+    const hasStrength = strengthFor(weekday, false) !== null;
+    const isWeekend = weekday === 'za' || weekday === 'zo';
+    return { weekday, kind: hasStrength ? (isWeekend ? 'either' : 'fixed') : null };
+  });
+}
+
 function pacesFor(weekday: Weekday, text: string, isRace: boolean): Pace[] {
   const labels: string[] = [];
   const add = (label: string) => {
@@ -176,6 +187,17 @@ function isLongRunText(text: string): boolean {
   return isLongByDistance || /lange duurloop|halve marathon|asselronde|marathon,/i.test(text);
 }
 
+const PLANNED_DISTANCE = /(?<![×\d–])(\d+)(?:–(\d+))?\s*km\b/;
+
+export function plannedDistance(text: string): [number, number] | null {
+  const match = PLANNED_DISTANCE.exec(text.replace(/\([^)]*\)/g, ''));
+  if (!match) {
+    return null;
+  }
+  const low = Number(match[1]);
+  return [low, Number(match[2] ?? low)];
+}
+
 export function planFor(date: string): DayPlan {
   const weekday = weekdayOf(date);
   const week = PLAN.find((candidate) => candidate.start === mondayOf(date)) ?? null;
@@ -198,6 +220,7 @@ export function planFor(date: string): DayPlan {
     double: doubleFor(weekday, weekNumber, source),
     strength: strengthFor(weekday, isRace),
     paces: pacesFor(weekday, session.text, isRace),
+    plannedKm: plannedDistance(session.text),
   };
 }
 

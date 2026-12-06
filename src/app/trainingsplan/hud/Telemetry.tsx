@@ -107,19 +107,14 @@ function Panel({ spec, days, hovered, onHover }: { spec: PanelSpec; days: Teleme
   };
 
   return (
-    <div className={`hud-panel p-4 ${spec.wide ? 'lg:col-span-2' : ''}`}>
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="hud-label text-accent">{spec.title}</p>
-          <p className="data mt-1 text-[10px] text-muted">{spec.note}</p>
-        </div>
-        <p className="data text-right text-[10px] text-muted">
-          {hovered === null ? 'laatste meting' : 'cursor'}
-          <br />
-          <span className="text-ink">{activeDay?.label ?? '–'}</span>
+    <div className={`hud-panel p-5 sm:p-7 ${spec.wide ? 'lg:col-span-2' : ''}`}>
+      <div className="flex items-center justify-between gap-3">
+        <p className="hud-label text-accent" title={spec.note}>
+          {spec.title}
         </p>
+        <p className={`data text-right text-[10px] ${hovered === null ? 'text-muted' : 'text-ink'}`}>{activeDay?.label ?? '–'}</p>
       </div>
-      <div className="mt-3 flex flex-wrap items-end gap-x-6 gap-y-2">
+      <div className="mt-4 flex flex-wrap items-end gap-x-6 gap-y-2">
         {spec.series.map((series) => {
           const value = activeDay ? valueOf(activeDay, series.key) : null;
           return (
@@ -258,7 +253,7 @@ function Panel({ spec, days, hovered, onHover }: { spec: PanelSpec; days: Teleme
 export function Telemetry({ days }: { days: TelemetryDay[] }) {
   const [hovered, setHovered] = useState<number | null>(null);
   return (
-    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+    <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
       {PANELS.map((spec) => (
         <Panel key={spec.id} spec={spec} days={days} hovered={hovered} onHover={setHovered} />
       ))}

@@ -228,10 +228,10 @@ function FoodPanel({ food }: { food: FoodToday }) {
 
 export function TodayPanels({ view, hasWellness }: { view: TodayView; hasWellness: boolean }) {
   return (
-    <div className="@container mt-4">
-      <div className="grid gap-4 @4xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_minmax(0,1fr)]">
+    <div className="@container mt-6 sm:mt-8">
+      <div className="grid gap-6 @4xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_minmax(0,1fr)]">
         <Reveal stagger={2} className="h-full">
-          <div className="flex h-full flex-col gap-4">
+          <div className="flex h-full flex-col gap-6">
             {[...view.workouts].sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary)).map((workout) => (
               <WorkoutCard key={workout.heading} workout={workout} />
             ))}
