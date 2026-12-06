@@ -294,7 +294,7 @@ function KeySessions({ sessions }: { sessions: KeySession[] }) {
     <ul className="border-t border-rule">
       {sessions.map(({ day, laps, planned }) => {
         const repLaps = laps.filter((lap) => lap.isRep);
-        const overThreshold = repLaps.filter((lap) => (lap.averageHr ?? 0) > LTHR).length;
+        const overThreshold = laps.filter((lap) => (lap.averageHr ?? 0) > LTHR).length;
         return (
           <li key={day.main.id} className="border-b border-rule py-4">
             <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
@@ -303,7 +303,7 @@ function KeySessions({ sessions }: { sessions: KeySession[] }) {
               {day.main.max_heartrate ? <span className="data text-sm text-muted">max {Math.round(day.main.max_heartrate)}</span> : null}
               {repLaps.length > 0 ? (
                 <span className={`data text-sm ${overThreshold > 0 ? 'text-accent' : 'text-muted'}`}>
-                  {repLaps.length} snelle stukken, {overThreshold} boven {LTHR}
+                  {repLaps.length} snelle stukken, {overThreshold} laps boven {LTHR}
                 </span>
               ) : null}
             </div>

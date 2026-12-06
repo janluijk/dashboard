@@ -118,9 +118,10 @@ export function toLaps(intervals: IcuInterval[]): Lap[] {
   if (!hasLaps) {
     return laps;
   }
-  const sorted = laps.map((lap) => lap.secondsPerKm).sort((a, b) => a - b);
-  const median = sorted[Math.floor(sorted.length / 2)];
-  return laps.map((lap) => ({ ...lap, isRep: lap.secondsPerKm * REP_SPEED_FACTOR < median }));
+  const totalMeters = laps.reduce((sum, lap) => sum + lap.meters, 0);
+  const totalSeconds = laps.reduce((sum, lap) => sum + (lap.meters / 1000) * lap.secondsPerKm, 0);
+  const averageSecondsPerKm = totalSeconds / (totalMeters / 1000);
+  return laps.map((lap) => ({ ...lap, isRep: lap.secondsPerKm * REP_SPEED_FACTOR < averageSecondsPerKm }));
 }
 
 export type WellnessWeek = {
