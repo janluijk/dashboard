@@ -1,0 +1,330 @@
+.hud {
+  --hud-blue: #338ced;
+  --hud-panel: rgba(20, 20, 20, 0.78);
+  --hud-grid: rgba(233, 233, 228, 0.035);
+  --hud-glow: rgba(252, 76, 2, 0.28);
+  --hud-hair: #2b2b2b;
+  --hud-axis: #474747;
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(ellipse 70% 45% at 12% -5%, rgba(252, 76, 2, 0.13), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 100% 30%, rgba(51, 140, 237, 0.05), transparent 70%),
+    linear-gradient(var(--hud-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--hud-grid) 1px, transparent 1px);
+  background-size: auto, auto, 48px 48px, 48px 48px;
+}
+
+.hud-scanlines {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, transparent 0, transparent 2px, rgba(0, 0, 0, 0.16) 3px, transparent 4px);
+  mix-blend-mode: multiply;
+}
+
+.hud-scanlines::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -20vh;
+  height: 18vh;
+  background: linear-gradient(to bottom, transparent, rgba(252, 76, 2, 0.035) 70%, rgba(252, 76, 2, 0.07) 98%, transparent);
+  animation: hud-sweep 11s linear infinite;
+}
+
+.hud-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 39;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.45) 100%);
+}
+
+.hud-panel {
+  position: relative;
+  border: 1px solid var(--hud-hair);
+  background: var(--hud-panel);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+
+.hud-panel::before,
+.hud-panel::after {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  pointer-events: none;
+}
+
+.hud-panel::before {
+  top: -1px;
+  left: -1px;
+  border-top: 2px solid var(--accent);
+  border-left: 2px solid var(--accent);
+}
+
+.hud-panel::after {
+  right: -1px;
+  bottom: -1px;
+  border-right: 2px solid var(--accent);
+  border-bottom: 2px solid var(--accent);
+}
+
+.hud-label {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.hud-figure {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 0.9;
+}
+
+.hud-glow-text {
+  text-shadow: 0 0 18px var(--hud-glow), 0 0 2px rgba(252, 76, 2, 0.5);
+}
+
+.hud-title {
+  text-shadow: 0 0 30px rgba(252, 76, 2, 0.18);
+}
+
+.hud-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+  animation: hud-blink 1.6s steps(2, jump-none) infinite;
+}
+
+.hud-pulse-svg {
+  animation: hud-blink 2s ease-in-out infinite;
+}
+
+.hud-lit {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), 0 0 32px var(--hud-glow), inset 0 0 40px rgba(252, 76, 2, 0.06);
+  overflow: hidden;
+}
+
+.hud-lit .hud-lit-sweep {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 40%;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, rgba(252, 76, 2, 0.08), transparent);
+  animation: hud-card-sweep 4.5s ease-in-out infinite;
+}
+
+.hud-tick {
+  display: inline-block;
+  animation: hud-tick 0.45s ease-out;
+}
+
+.hud-segment-lit {
+  background: var(--accent);
+  box-shadow: 0 0 14px var(--hud-glow);
+  animation: hud-pulse 2.4s ease-in-out infinite;
+}
+
+.hud-segment-next {
+  background: repeating-linear-gradient(90deg, rgba(252, 76, 2, 0.55) 0 3px, transparent 3px 6px);
+  box-shadow: 0 0 10px rgba(252, 76, 2, 0.18);
+  animation: hud-pulse 2.4s ease-in-out infinite;
+}
+
+.hud-tooltip {
+  position: absolute;
+  z-index: 20;
+  min-width: 10rem;
+  max-width: 16rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--accent);
+  background: rgba(14, 14, 14, 0.96);
+  box-shadow: 0 0 24px rgba(252, 76, 2, 0.16);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11px;
+  line-height: 1.5;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.hud-details summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.hud-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.hud-details[open] summary .hud-caret {
+  transform: rotate(90deg);
+}
+
+.hud-caret {
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+
+.hud-chart:focus-visible,
+.hud-hit:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.hud-hit {
+  cursor: crosshair;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hud-title {
+    animation: hud-flicker 1.4s linear 0.15s both;
+  }
+
+  .hud-draw {
+    transition: stroke-dashoffset 1.8s cubic-bezier(0.25, 0.8, 0.25, 1) calc(var(--d, 0) * 1ms + 200ms);
+  }
+
+  .hud-grow {
+    transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i, 0) * 35ms + 150ms);
+  }
+
+  .hud-fade {
+    transition: opacity 1.2s ease calc(var(--d, 0) * 1ms + 500ms);
+  }
+
+  .hud-reveal {
+    transition:
+      opacity 0.8s ease calc(var(--stagger, 0) * 90ms),
+      transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--stagger, 0) * 90ms),
+      filter 0.9s ease calc(var(--stagger, 0) * 90ms);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .hud-reveal:not(.is-in) {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(3px);
+  }
+
+  .hud-reveal:not(.is-in) .hud-draw {
+    stroke-dashoffset: 1;
+  }
+
+  .hud-reveal:not(.is-in) .hud-grow {
+    transform: scaleY(0);
+  }
+
+  .hud-reveal:not(.is-in) .hud-fade {
+    opacity: 0;
+  }
+}
+
+.hud-draw {
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 0;
+}
+
+.hud-grow {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hud-scanlines::after,
+  .hud-dot,
+  .hud-pulse-svg,
+  .hud-lit .hud-lit-sweep,
+  .hud-segment-lit,
+  .hud-segment-next,
+  .hud-tick {
+    animation: none;
+  }
+}
+
+@keyframes hud-sweep {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(140vh);
+  }
+}
+
+@keyframes hud-card-sweep {
+  0% {
+    transform: translateY(-100%);
+  }
+  60%,
+  100% {
+    transform: translateY(260%);
+  }
+}
+
+@keyframes hud-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes hud-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+@keyframes hud-tick {
+  from {
+    opacity: 0.2;
+    transform: translateY(-0.12em);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hud-flicker {
+  0% {
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.7;
+  }
+  10% {
+    opacity: 0.1;
+  }
+  18% {
+    opacity: 0.9;
+  }
+  21% {
+    opacity: 0.3;
+  }
+  30%,
+  100% {
+    opacity: 1;
+  }
+}

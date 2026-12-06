@@ -1,0 +1,59 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+
+const SECOND_MS = 1000;
+
+type CountdownProps = {
+  targetMs: number;
+  nowMs: number;
+  size: 'large' | 'medium';
+};
+
+function split(remainingMs: number) {
+  const totalSeconds = Math.max(0, Math.floor(remainingMs / SECOND_MS));
+  return {
+    days: Math.floor(totalSeconds / 86_400),
+    hours: Math.floor((totalSeconds % 86_400) / 3600),
+    minutes: Math.floor((totalSeconds % 3600) / 60),
+    seconds: totalSeconds % 60,
+  };
+}
+
+function Cell({ value, unit, digits, isTicking }: { value: number; unit: string; digits: number; isTicking?: boolean }) {
+  const text = String(value).padStart(digits, '0');
+  return (
+    <span className="inline-flex flex-col items-start">
+      <span key={isTicking ? text : undefined} className={isTicking ? 'hud-tick' : ''}>
+        {text}
+      </span>
+      <span className="hud-label mt-2 text-[9px]">{unit}</span>
+    </span>
+  );
+}
+
+export function Countdown({ targetMs, nowMs, size }: CountdownProps) {
+  const [now, setNow] = useState(nowMs);
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), SECOND_MS);
+    return () => window.clearInterval(timer);
+  }, []);
+  const parts = split(targetMs - now);
+  const scale = size === 'large' ? 'text-[2.6rem] sm:text-6xl lg:text-7xl' : 'text-[2.1rem] sm:text-5xl';
+  const separator = <span className="self-start text-rule">:</span>;
+  return (
+    <div className={`hud-figure flex items-start gap-2 sm:gap-3 ${scale}`} role="timer" aria-label={`${parts.days} dagen, ${parts.hours} uur, ${parts.minutes} minuten`}>
+      <span className="hud-glow-text text-accent">
+        <Cell value={parts.days} unit="dagen" digits={2} />
+      </span>
+      {separator}
+      <Cell value={parts.hours} unit="uur" digits={2} />
+      {separator}
+      <Cell value={parts.minutes} unit="min" digits={2} />
+      {separator}
+      <span className="text-muted">
+        <Cell value={parts.seconds} unit="sec" digits={2} isTicking />
+      </span>
+    </div>
+  );
+}

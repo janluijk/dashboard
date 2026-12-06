@@ -1,39 +1,41 @@
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { getCurrentUser } from '@/lib/auth/session';
 import { LoginScreen } from '@/components/LoginScreen';
 import { formatKm, formatPace } from '@/lib/stafkaart/card-data';
-import { fetchActivities, fetchIntervals, fetchWellness, isIntervalsConfigured, type IcuActivity, type IcuWellness } from '@/lib/trainingsplan/intervals';
-import { BLOCK_START, BLOCK_WEEKS, LTHR, PACES, PACES_SOURCE, PLAN, STRENGTH_TARGET, WEEK_TEMPLATE, type PlanWeek, type PlannedSession, type Race } from '@/lib/trainingsplan/plan';
+import { fetchActivities, fetchWellness, isIntervalsConfigured } from '@/lib/trainingsplan/intervals';
+import { BLOCK_START, LTHR, OUTLOOK, PACES, PACES_SOURCE, PLAN, RACES, STRENGTH_DAYS, STRENGTH_ROUTINE, STRENGTH_TARGET, WEEK_TEMPLATE } from '@/lib/trainingsplan/plan';
+import { addDays, blockEnd, daysBetween, groupByWeek, isRun, todayInAmsterdam } from '@/lib/trainingsplan/summary';
 import {
-  addDays,
-  blockEnd,
-  currentPlanWeek,
-  daysBetween,
-  groupByWeek,
-  isRun,
-  marathon,
-  mondayOf,
-  nextRace,
-  sessionDate,
-  todayInAmsterdam,
-  toLaps,
-  wellnessByWeek,
-  type DayRuns,
-  type Lap,
-  type WeekActual,
-} from '@/lib/trainingsplan/summary';
+  buildHero,
+  buildKeySessions,
+  buildTelemetry,
+  buildVolume,
+  buildWeekCards,
+  formatDate,
+  KEY_SESSION_DAYS,
+  LEAD_IN_WEEKS,
+  WELLNESS_DAYS,
+  weekdayIndex,
+  type CountdownRace,
+  type HeroData,
+  type KeySessionView,
+  type TelemetryWeek,
+  type VolumeWeek,
+  type WeekCard,
+} from '@/lib/trainingsplan/view';
+import { Countdown } from './hud/Countdown';
+import { CountUp } from './hud/CountUp';
+import { LapChart, type LapScale } from './hud/LapChart';
+import { Reveal } from './hud/Reveal';
+import { Telemetry } from './hud/Telemetry';
+import { VolumeChart } from './hud/VolumeChart';
+import { VolumeGauge } from './hud/VolumeGauge';
+import { WeekGrid } from './hud/WeekGrid';
+import './hud.css';
 
-const LEAD_IN_WEEKS = 6;
-const KEY_SESSION_DAYS = 21;
-const WELLNESS_DAYS = 42;
-const DAILY_WELLNESS_DAYS = 14;
-const KEY_WEEKDAYS = [2, 4, 6];
-
-type KeySession = { day: DayRuns; laps: Lap[]; planned: PlannedSession | null };
-
-function formatDate(date: string, options: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric', month: 'short' }): string {
-  return new Date(`${date}T00:00:00Z`).toLocaleDateString('nl-NL', { ...options, timeZone: 'UTC' });
-}
+const PACE_STEP_SECONDS = 30;
+const SLOWEST_PACE_CAP = 390;
 
 function formatNumber(value: number | null, digits = 0): string {
   const isMissing = value === null || Number.isNaN(value);
@@ -43,292 +45,330 @@ function formatNumber(value: number | null, digits = 0): string {
   return value.toFixed(digits).replace('.', ',');
 }
 
-function runSummary(activity: IcuActivity): string {
-  const km = (activity.distance ?? 0) / 1000;
-  const hasPace = km > 0 && (activity.moving_time ?? 0) > 0;
-  const pace = hasPace ? ` · ${formatPace((activity.moving_time ?? 0) / km)}` : '';
-  const hr = activity.average_heartrate ? ` · hr ${Math.round(activity.average_heartrate)}` : '';
-  return `${formatKm(km)} km${pace}${hr}`;
-}
-
-function plannedFor(date: string): PlannedSession | null {
-  const week = PLAN.find((candidate) => candidate.start === mondayOf(date));
-  if (!week) {
-    return null;
-  }
-  return week.sessions.find((session) => sessionDate(week, session) === date) ?? null;
-}
-
-function Countdown({ label, race, today }: { label: string; race: Race | null; today: string }) {
-  if (!race) {
-    return null;
-  }
-  const days = daysBetween(today, race.date);
+function Section({ index, title, meta, children }: { index: string; title: string; meta?: string; children: ReactNode }) {
   return (
-    <div className="border-t-2 border-accent pt-3">
-      <p className="tracked text-[10px] text-muted">{label}</p>
-      <p className="mt-1 font-serif text-2xl leading-tight">{race.name}</p>
-      <p className="data mt-1 text-sm">
-        <span className="text-accent">{days === 0 ? 'vandaag' : `${days} dagen`}</span>
-        <span className="text-muted"> · {formatDate(race.date, { weekday: 'short', day: 'numeric', month: 'long' })} · {race.target}</span>
+    <section className="mt-16 sm:mt-20">
+      <Reveal>
+        <div className="flex items-end gap-3 sm:gap-4">
+          <span className="hud-figure text-3xl text-accent/40 sm:text-4xl">{index}</span>
+          <h2 className="tracked pb-1 text-xs text-accent sm:text-sm">{title}</h2>
+          <span className="mb-[7px] h-px flex-1 bg-gradient-to-r from-accent/70 via-rule to-transparent" />
+          {meta ? <span className="data hidden pb-1 text-[10px] text-muted sm:inline">{meta}</span> : null}
+        </div>
+      </Reveal>
+      <div className="mt-5">{children}</div>
+    </section>
+  );
+}
+
+function RaceClock({ label, race, nowMs, size }: { label: string; race: CountdownRace; nowMs: number; size: 'large' | 'medium' }) {
+  return (
+    <div>
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <span className="hud-label text-accent">{label}</span>
+        <span className="font-serif text-2xl leading-none text-ink sm:text-3xl">{race.name}</span>
+        {race.isA ? <span className="tracked border border-accent px-1.5 py-0.5 text-[9px] text-accent">A-doel</span> : null}
+      </div>
+      <div className="mt-4">
+        <Countdown targetMs={race.targetMs} nowMs={nowMs} size={size} />
+      </div>
+      <p className="data mt-3 text-xs text-muted">
+        {race.dateLabel} · doel <span className="text-ink">{race.target}</span>
       </p>
     </div>
   );
 }
 
-function Header({ today }: { today: string }) {
-  const week = currentPlanWeek(today);
-  const daysToStart = daysBetween(today, BLOCK_START);
-  const isBeforeBlock = daysToStart > 0;
-  const status = isBeforeBlock
-    ? `Blok start over ${daysToStart} ${daysToStart === 1 ? 'dag' : 'dagen'}`
-    : week
-      ? `Week ${week.number} van ${BLOCK_WEEKS}`
-      : 'Blok afgelopen, tijd om te evalueren';
-  const race = nextRace(today);
-  const finalRace = marathon();
-  const isMarathonNext = race?.date === finalRace.date;
+function RaceManifest({ today }: { today: string }) {
+  return (
+    <div className="border-t border-rule pt-6 xl:border-l xl:border-t-0 xl:pl-6 xl:pt-0">
+      <p className="hud-label text-accent">Wedstrijden</p>
+      <ol className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
+        {RACES.map((race) => {
+          const days = daysBetween(today, race.date);
+          const isPast = days < 0;
+          return (
+            <li key={race.date} className={`grid grid-cols-[3.25rem_1fr] gap-x-3 border-b border-rule pb-3 ${isPast ? 'opacity-50' : ''}`}>
+              <span className="data text-right">
+                <span className={`hud-figure block text-2xl ${race.isA ? 'text-accent' : 'text-ink'}`}>{isPast ? '✓' : days}</span>
+                <span className="hud-label text-[8px]">{isPast ? 'voorbij' : days === 1 ? 'dag' : 'dagen'}</span>
+              </span>
+              <span>
+                <span className="block font-serif text-lg leading-tight text-ink">
+                  {race.isA ? <span className="mr-1 text-accent">◆</span> : null}
+                  {race.name}
+                </span>
+                <span className="data block text-[11px] text-muted">{formatDate(race.date)}</span>
+                <span className="data block text-[11px] text-ink">{race.target}</span>
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
+}
+
+function BlockStrip({ hero, today }: { hero: HeroData; today: string }) {
+  const raceWeeks = new Set(PLAN.filter((week) => week.sessions.some((session) => session.isRace)).map((week) => week.number));
+  const label = hero.blockWeek === 0 ? `T−${hero.daysToBlock} ${hero.daysToBlock === 1 ? 'dag' : 'dagen'}` : hero.status;
+  return (
+    <div>
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="hud-label">
+          Blok <span className="text-ink">{hero.rangeLabel}</span>
+        </span>
+        <span className="data text-[11px] text-accent">
+          wk {hero.blockWeek}/{hero.blockWeeks} · {label}
+        </span>
+      </div>
+      <div className="mt-3 grid grid-cols-12 gap-1">
+        {PLAN.map((week) => {
+          const isCurrent = week.number === hero.blockWeek;
+          const isNext = hero.blockWeek === 0 && week.number === 1;
+          const isPast = addDays(week.start, 6) < today;
+          const tone = isCurrent ? 'hud-segment-lit' : isNext ? 'hud-segment-next' : isPast ? 'bg-ink/50' : 'bg-[#262626]';
+          return (
+            <div key={week.number} className="flex flex-col items-center gap-1">
+              <span className={`h-2 text-[8px] leading-none ${raceWeeks.has(week.number) ? 'text-accent' : 'text-transparent'}`}>◆</span>
+              <span className={`block h-2.5 w-full ${tone}`} />
+              <span className={`data text-[9px] ${isCurrent || isNext ? 'text-accent' : 'text-muted'}`}>{week.number}</span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function Hero({ hero, today, isLive }: { hero: HeroData; today: string; isLive: boolean }) {
+  const isMarathonNext = hero.nextRace?.name === hero.marathon.name && hero.nextRace?.targetMs === hero.marathon.targetMs;
   return (
     <header>
-      <p className="tracked mt-8 text-xs text-muted">
-        {formatDate(today, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} · {status}
-      </p>
-      <h1 className="mt-3 font-serif text-5xl leading-none sm:text-6xl">Trainingsplan</h1>
-      <p className="mt-3 text-base text-muted">
-        12 weken van {formatDate(BLOCK_START, { day: 'numeric', month: 'long' })} tot {formatDate(blockEnd(), { day: 'numeric', month: 'long' })}, daarna evalueren. Geen downweeks: bij vermoeidheid wordt een loop aangepast of geschrapt.
-      </p>
-      <div className="mt-8 grid gap-6 sm:grid-cols-2">
-        <Countdown label="Volgende wedstrijd" race={race} today={today} />
-        {isMarathonNext ? null : <Countdown label="A-doel" race={finalRace} today={today} />}
+      <Reveal>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-3">
+          <Link href="/" className="tracked text-xs text-muted hover:text-ink">
+            ← Hub
+          </Link>
+          <p className="data flex items-center gap-2 text-[10px] uppercase tracking-[0.16em] text-muted">
+            <span className={isLive ? 'hud-dot' : 'inline-block h-[7px] w-[7px] rounded-full bg-muted'} />
+            {isLive ? 'Live · intervals.icu · ververst per 15 min' : 'Geen verbinding met intervals.icu'}
+          </p>
+        </div>
+      </Reveal>
+      <Reveal stagger={1}>
+        <p className="hud-label mt-8">
+          Sys/trainingsplan · {hero.todayLabel} · <span className="text-accent">{hero.status}</span>
+        </p>
+        <h1 className="hud-title mt-3 font-serif text-6xl leading-none sm:text-7xl lg:text-8xl">Trainingsplan</h1>
+        <p className="mt-4 max-w-3xl text-base text-muted sm:text-lg">
+          12 weken van {hero.rangeLabel}, daarna evalueren. Geen downweeks: bij vermoeidheid wordt een loop aangepast of geschrapt.
+        </p>
+      </Reveal>
+      <div className="mt-10 grid gap-4 lg:grid-cols-12">
+        <Reveal stagger={2} className="lg:col-span-8">
+          <div className="hud-panel flex h-full flex-col gap-8 p-5 sm:p-7">
+            <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_14rem]">
+              <div className="flex flex-col gap-8">
+                {hero.nextRace && !isMarathonNext ? <RaceClock label="Volgende wedstrijd" race={hero.nextRace} nowMs={hero.nowMs} size="large" /> : null}
+                <div className={hero.nextRace && !isMarathonNext ? 'border-t border-rule pt-6' : ''}>
+                  <RaceClock label="Marathon" race={hero.marathon} nowMs={hero.nowMs} size={isMarathonNext ? 'large' : 'medium'} />
+                </div>
+              </div>
+              <RaceManifest today={today} />
+            </div>
+            <div className="mt-auto border-t border-rule pt-5">
+              <BlockStrip hero={hero} today={today} />
+            </div>
+          </div>
+        </Reveal>
+        <Reveal stagger={3} className="lg:col-span-4">
+          <div className="hud-panel h-full p-5 sm:p-6">
+            <div className="flex items-baseline justify-between">
+              <span className="hud-label text-accent">Volume</span>
+              <span className="data text-[10px] text-muted">schaal 0–150 km</span>
+            </div>
+            <div className="mt-2">
+              <VolumeGauge
+                km={hero.weekKm}
+                planKm={hero.weekPlanKm}
+                planLabel={hero.weekPlanLabel}
+                weekLabel={hero.weekLabel}
+                days={hero.weekDays}
+                longestKm={hero.weekLongestKm}
+                runCount={hero.weekRunCount}
+                recentAverageKm={hero.recentAverageKm}
+              />
+            </div>
+          </div>
+        </Reveal>
       </div>
     </header>
   );
 }
 
-function Section({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
+function LegendSwatch({ tone, label }: { tone: string; label: string }) {
   return (
-    <section className="mt-14">
-      <h2 className="tracked border-b-2 border-accent pb-2 text-xs text-accent">{title}</h2>
-      {note ? <p className="mt-2 text-sm text-muted">{note}</p> : null}
-      <div className="mt-4">{children}</div>
-    </section>
+    <span className="flex items-center gap-2">
+      <span className={`inline-block ${tone}`} />
+      {label}
+    </span>
   );
 }
 
-function KmBar({ km, target, max }: { km: number; target: number | null; max: number }) {
-  const width = Math.min(100, (km / max) * 100);
-  const targetLeft = target ? Math.min(100, (target / max) * 100) : null;
+function VolumeTable({ weeks }: { weeks: VolumeWeek[] }) {
   return (
-    <div className="relative h-2 w-24 bg-paper-deep sm:w-40">
-      <div className="h-2 bg-accent" style={{ width: `${width}%` }} />
-      {targetLeft === null ? null : <div className="absolute top-[-3px] h-[14px] w-[2px] bg-ink" style={{ left: `${targetLeft}%` }} />}
-    </div>
+    <details className="hud-details mt-4">
+      <summary className="hud-label inline-flex items-center gap-2 hover:text-ink">
+        <span className="hud-caret">▸</span> Tabel
+      </summary>
+      <div className="article wide mt-3 overflow-x-auto">
+        <table>
+          <thead>
+            <tr>
+              <th>Week</th>
+              <th>Start</th>
+              <th>Plan</th>
+              <th>Gelopen</th>
+              <th>Runs</th>
+              <th>Langste</th>
+              <th>Kracht</th>
+            </tr>
+          </thead>
+          <tbody>
+            {weeks.map((week) => (
+              <tr key={week.start}>
+                <td className={week.kind === 'plan' ? 'text-accent' : 'text-muted'}>{week.tag}</td>
+                <td className="whitespace-nowrap">{week.label}</td>
+                <td>{week.plannedKm !== null ? `${week.isApproximate ? '~' : ''}${week.plannedKm}` : week.rangeKm ? `${week.rangeKm[0]}–${week.rangeKm[1]}` : '–'}</td>
+                <td>{week.actualKm === null ? '–' : formatKm(week.actualKm)}</td>
+                <td>{week.actualKm === null ? '–' : week.runCount}</td>
+                <td>{week.actualKm === null ? '–' : formatKm(week.longestKm)}</td>
+                <td>{week.actualKm === null ? '–' : `${week.strengthCount}/${STRENGTH_TARGET}`}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </details>
   );
 }
 
-function SessionCell({ week, session, actual, today }: { week: PlanWeek; session: PlannedSession; actual: WeekActual | undefined; today: string }) {
-  const date = sessionDate(week, session);
-  const day = actual?.days.get(date);
-  const isPast = date < today;
-  const isToday = date === today;
+function lapScaleFor(sessions: KeySessionView[]): LapScale {
+  const laps = sessions.flatMap((session) => session.laps);
+  const paces = laps.map((lap) => lap.secondsPerKm);
+  const heartRates = laps.flatMap((lap) => (lap.averageHr ? [lap.averageHr] : []));
+  const fastest = paces.length > 0 ? Math.min(...paces) : 210;
+  const slowest = paces.length > 0 ? Math.max(...paces) : 360;
+  const fastestSecondsPerKm = Math.floor((fastest - 10) / PACE_STEP_SECONDS) * PACE_STEP_SECONDS;
+  const slowestSecondsPerKm = Math.max(fastestSecondsPerKm + 90, Math.min(SLOWEST_PACE_CAP, Math.ceil(slowest / PACE_STEP_SECONDS) * PACE_STEP_SECONDS));
+  const lowHr = Math.min(130, Math.floor(((heartRates.length > 0 ? Math.min(...heartRates) : 130) - 5) / 10) * 10);
+  const highHr = Math.max(LTHR + 10, Math.ceil(((heartRates.length > 0 ? Math.max(...heartRates) : LTHR) + 5) / 10) * 10);
+  return { fastestSecondsPerKm, slowestSecondsPerKm, lowHr, highHr };
+}
+
+function KeySessionCard({ session, scale }: { session: KeySessionView; scale: LapScale }) {
+  const hasLaps = session.laps.length > 0;
   return (
-    <div className="min-w-[11rem]">
-      <p className={session.isRace ? 'text-accent' : ''}>
-        <span className="text-muted">{session.day} </span>
-        {session.text}
+    <article className="hud-panel h-full p-4 sm:p-5">
+      <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <span className="hud-figure text-xl text-accent">{session.dateLabel}</span>
+        <span className="data text-[11px] text-muted">{session.name}</span>
+      </header>
+      {session.plannedText ? <p className="mt-2 text-sm text-muted">Plan: {session.plannedText}</p> : null}
+      <dl className="mt-3 grid grid-cols-4 gap-2 border-y border-rule py-2">
+        {[
+          ['Km', formatKm(session.km)],
+          ['Tempo', session.secondsPerKm ? formatPace(session.secondsPerKm) : '–'],
+          ['Gem. hr', session.averageHr ? String(Math.round(session.averageHr)) : '–'],
+          ['Max hr', session.maxHr ? String(Math.round(session.maxHr)) : '–'],
+        ].map(([label, value]) => (
+          <div key={label}>
+            <dt className="hud-label text-[9px]">{label}</dt>
+            <dd className="data mt-0.5 text-base text-ink">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="data mt-2 flex flex-wrap gap-x-4 text-[11px]">
+        <span className="text-muted">{session.repCount} snelle stukken</span>
+        <span className={session.overThresholdCount > 0 ? 'text-accent' : 'text-muted'}>
+          {session.overThresholdCount > 0 ? '▲ ' : ''}
+          {session.overThresholdCount} laps boven LTHR {LTHR}
+        </span>
       </p>
-      {day ? (
-        <p className="mt-1 text-muted">
-          → {day.runs.length > 1 ? `${formatKm(day.km)} km, langste ` : ''}
-          {runSummary(day.main)}
-        </p>
-      ) : isPast ? (
-        <p className="mt-1 text-muted">→ niet gelopen</p>
-      ) : isToday ? (
-        <p className="mt-1 text-muted">→ vandaag</p>
-      ) : null}
-    </div>
+      <div className="mt-3">{hasLaps ? <LapChart laps={session.laps} scale={scale} lthr={LTHR} /> : <p className="data text-xs text-muted">Geen laps.</p>}</div>
+    </article>
   );
 }
 
-function PlanGrid({ weeks, today }: { weeks: Map<string, WeekActual>; today: string }) {
-  const current = currentPlanWeek(today);
-  const maxKm = Math.max(...PLAN.map((week) => week.km), ...[...weeks.values()].map((week) => week.km));
+function KeySummary({ sessions }: { sessions: KeySessionView[] }) {
+  const laps = sessions.flatMap((session) => session.laps);
+  const reps = laps.filter((lap) => lap.isRep);
+  const overThreshold = laps.filter((lap) => (lap.averageHr ?? 0) > LTHR).length;
+  const fastestRep = reps.length > 0 ? Math.min(...reps.map((lap) => lap.secondsPerKm)) : null;
+  const highestLapHr = Math.max(0, ...laps.map((lap) => lap.averageHr ?? 0));
+  const repMeters = reps.reduce((sum, lap) => sum + lap.meters, 0);
+  const tiles: { label: string; value: ReactNode; isAlert?: boolean }[] = [
+    { label: 'Sessies', value: <CountUp value={sessions.length} /> },
+    { label: 'Km snel', value: <CountUp value={repMeters / 1000} digits={1} /> },
+    { label: 'Snelste stuk', value: fastestRep ? formatPace(fastestRep) : '–' },
+    { label: 'Hoogste lap-hr', value: highestLapHr > 0 ? <CountUp value={highestLapHr} /> : '–' },
+    { label: `Laps > ${LTHR}`, value: <CountUp value={overThreshold} />, isAlert: overThreshold > 0 },
+  ];
   return (
-    <div className="article wide overflow-x-auto">
-      <table>
-        <thead>
-          <tr>
-            <th>Wk</th>
-            <th>Ma</th>
-            <th>Km</th>
-            <th>Di</th>
-            <th>Do</th>
-            <th>Weekend</th>
-            <th>Kracht</th>
-          </tr>
-        </thead>
-        <tbody>
-          {PLAN.map((week) => {
-            const actual = weeks.get(week.start);
-            const isCurrent = current?.number === week.number;
-            const hasStarted = week.start <= today;
-            const byDay = (days: string[]) => week.sessions.filter((session) => days.includes(session.day));
-            return (
-              <tr key={week.number} className={isCurrent ? 'bg-paper-deep' : ''}>
-                <td className={isCurrent ? 'border-l-4 border-l-accent text-accent' : 'text-accent'}>{week.number}</td>
-                <td className="whitespace-nowrap">{formatDate(week.start, { day: 'numeric', month: 'short' })}</td>
-                <td className="whitespace-nowrap">
-                  <p>
-                    {hasStarted ? formatKm(actual?.km ?? 0) : '–'}
-                    <span className="text-muted"> / {week.isApproximate ? '~' : ''}{week.km}</span>
-                  </p>
-                  {hasStarted ? (
-                    <div className="mt-2">
-                      <KmBar km={actual?.km ?? 0} target={week.km} max={maxKm} />
-                    </div>
-                  ) : null}
-                </td>
-                {[['di'], ['do'], ['za', 'zo']].map((days) => (
-                  <td key={days.join()}>
-                    <div className="space-y-2">
-                      {byDay(days).map((session) => (
-                        <SessionCell key={session.day} week={week} session={session} actual={actual} today={today} />
-                      ))}
-                    </div>
-                  </td>
-                ))}
-                <td className="whitespace-nowrap">
-                  {hasStarted ? (
-                    <span className={(actual?.strengthCount ?? 0) >= STRENGTH_TARGET ? '' : 'text-muted'}>
-                      {actual?.strengthCount ?? 0}/{STRENGTH_TARGET}
-                    </span>
-                  ) : (
-                    <span className="text-muted">–</span>
-                  )}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
+    <dl className="hud-panel grid grid-cols-2 gap-px sm:grid-cols-5">
+      {tiles.map((tile) => (
+        <div key={tile.label} className="p-4">
+          <dt className="hud-label">{tile.label}</dt>
+          <dd className={`hud-figure mt-2 text-3xl ${tile.isAlert ? 'hud-glow-text text-accent' : 'text-ink'}`}>{tile.value}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
-function LeadIn({ weeks, today }: { weeks: Map<string, WeekActual>; today: string }) {
-  const starts = Array.from({ length: LEAD_IN_WEEKS }, (_, index) => addDays(BLOCK_START, (index - LEAD_IN_WEEKS) * 7));
-  const maxKm = Math.max(1, ...starts.map((start) => weeks.get(start)?.km ?? 0));
-  return (
-    <div className="article wide overflow-x-auto">
-      <table>
-        <thead>
-          <tr>
-            <th>Week</th>
-            <th>Km</th>
-            <th>Runs</th>
-            <th>Langste</th>
-            <th>Kracht</th>
-          </tr>
-        </thead>
-        <tbody>
-          {starts.map((start) => {
-            const week = weeks.get(start);
-            const isRunning = start <= today && today < addDays(start, 7);
-            return (
-              <tr key={start}>
-                <td className="whitespace-nowrap">
-                  {formatDate(start, { day: 'numeric', month: 'short' })}
-                  {isRunning ? <span className="text-muted"> (loopt)</span> : null}
-                </td>
-                <td>
-                  <div className="flex items-center gap-3">
-                    <span className="w-12">{formatKm(week?.km ?? 0)}</span>
-                    <KmBar km={week?.km ?? 0} target={null} max={maxKm} />
-                  </div>
-                </td>
-                <td>{week?.runCount ?? 0}</td>
-                <td>{week ? formatKm(week.longestKm) : '–'}</td>
-                <td className={(week?.strengthCount ?? 0) >= STRENGTH_TARGET ? '' : 'text-muted'}>
-                  {week?.strengthCount ?? 0}/{STRENGTH_TARGET}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-function LapStrip({ laps }: { laps: Lap[] }) {
-  const isEmpty = laps.length === 0;
-  if (isEmpty) {
-    return <p className="data text-xs text-muted">Geen laps.</p>;
-  }
-  return (
-    <div className="flex flex-wrap gap-1">
-      {laps.map((lap, index) => {
-        const isOverThreshold = (lap.averageHr ?? 0) > LTHR;
-        const tone = isOverThreshold ? 'border-accent text-accent' : lap.isRep ? 'border-ink text-ink' : 'border-rule text-muted';
-        return (
-          <span key={index} className={`data border px-1.5 py-0.5 text-[11px] leading-tight ${tone}`} title={`${Math.round(lap.meters)} m`}>
-            <span className="block">{formatPace(lap.secondsPerKm)}</span>
-            <span className="block opacity-80">
-              {lap.meters < 950 ? `${Math.round(lap.meters / 10) * 10}m ` : ''}
-              {lap.averageHr ? Math.round(lap.averageHr) : '–'}
-            </span>
-          </span>
-        );
-      })}
-    </div>
-  );
-}
-
-function KeySessions({ sessions }: { sessions: KeySession[] }) {
+function KeySessions({ sessions }: { sessions: KeySessionView[] }) {
   const isEmpty = sessions.length === 0;
   if (isEmpty) {
     return <p className="data text-sm text-muted">Geen di-, do- of za-runs in de laatste {KEY_SESSION_DAYS} dagen.</p>;
   }
+  const scale = lapScaleFor(sessions);
   return (
-    <ul className="border-t border-rule">
-      {sessions.map(({ day, laps, planned }) => {
-        const repLaps = laps.filter((lap) => lap.isRep);
-        const overThreshold = laps.filter((lap) => (lap.averageHr ?? 0) > LTHR).length;
-        return (
-          <li key={day.main.id} className="border-b border-rule py-4">
-            <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-              <span className="data w-28 shrink-0 text-sm text-accent">{formatDate(day.date)}</span>
-              <span className="data text-sm">{runSummary(day.main)}</span>
-              {day.main.max_heartrate ? <span className="data text-sm text-muted">max {Math.round(day.main.max_heartrate)}</span> : null}
-              {repLaps.length > 0 ? (
-                <span className={`data text-sm ${overThreshold > 0 ? 'text-accent' : 'text-muted'}`}>
-                  {repLaps.length} snelle stukken, {overThreshold} laps boven {LTHR}
-                </span>
-              ) : null}
-            </div>
-            {planned ? <p className="mt-1 text-sm text-muted">Plan: {planned.text}</p> : null}
-            <div className="mt-3">
-              <LapStrip laps={laps} />
-            </div>
-          </li>
-        );
-      })}
-    </ul>
+    <div>
+      <Reveal>
+        <div className="data mb-4 flex flex-wrap gap-x-5 gap-y-2 text-[11px] text-muted">
+          <LegendSwatch tone="h-3 w-2.5 rounded-t-[2px] bg-[rgba(233,233,228,0.86)]" label="snel stuk" />
+          <LegendSwatch tone="h-3 w-2.5 rounded-t-[2px] bg-[#4b4b4b]" label="overige lap" />
+          <LegendSwatch tone="h-3 w-2.5 rounded-t-[2px] bg-accent" label={`lap boven LTHR ${LTHR}`} />
+          <LegendSwatch tone="h-[2px] w-4 bg-ink/75" label="hartslag per lap" />
+          <LegendSwatch tone="h-px w-4 bg-accent" label={`LTHR ${LTHR}`} />
+          <span>Staafbreedte = lapafstand, hoogte = tempo.</span>
+        </div>
+      </Reveal>
+      <Reveal>
+        <KeySummary sessions={sessions} />
+      </Reveal>
+      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        {sessions.map((session, index) => {
+          const isLoneLast = index === sessions.length - 1 && sessions.length % 2 === 1;
+          return (
+            <Reveal key={session.id} stagger={index % 2} className={`h-full ${isLoneLast ? 'lg:col-span-2' : ''}`}>
+              <KeySessionCard session={session} scale={scale} />
+            </Reveal>
+          );
+        })}
+      </div>
+    </div>
   );
 }
 
-function WellnessTables({ days }: { days: IcuWellness[] }) {
-  const isEmpty = days.length === 0;
-  if (isEmpty) {
-    return <p className="data text-sm text-muted">Geen wellnessdata.</p>;
-  }
-  const weeks = wellnessByWeek(days);
-  const recent = days.slice(-DAILY_WELLNESS_DAYS).reverse();
-  const form = (ctl: number | null, atl: number | null) => (ctl === null || atl === null ? null : ctl - atl);
+function WellnessTable({ weeks }: { weeks: TelemetryWeek[] }) {
   return (
-    <div className="grid gap-8 lg:grid-cols-2">
-      <div className="article wide overflow-x-auto">
+    <details className="hud-details mt-4">
+      <summary className="hud-label inline-flex items-center gap-2 hover:text-ink">
+        <span className="hud-caret">▸</span> Tabel per week
+      </summary>
+      <div className="article wide mt-3 overflow-x-auto">
         <table>
           <thead>
             <tr>
@@ -344,99 +384,108 @@ function WellnessTables({ days }: { days: IcuWellness[] }) {
           <tbody>
             {weeks.map((week) => (
               <tr key={week.start}>
-                <td className="whitespace-nowrap">{formatDate(week.start, { day: 'numeric', month: 'short' })}</td>
+                <td className="whitespace-nowrap">{week.label}</td>
                 <td>{formatNumber(week.restingHr)}</td>
                 <td>{formatNumber(week.hrv)}</td>
                 <td>{formatNumber(week.sleepHours, 1)}</td>
                 <td>{formatNumber(week.ctl)}</td>
                 <td>{formatNumber(week.atl)}</td>
-                <td>{formatNumber(form(week.ctl, week.atl))}</td>
+                <td>{formatNumber(week.form)}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <div className="article wide overflow-x-auto">
-        <table>
-          <thead>
-            <tr>
-              <th>Dag</th>
-              <th>Rust-HR</th>
-              <th>HRV</th>
-              <th>Slaap</th>
-              <th>Vorm</th>
-            </tr>
-          </thead>
-          <tbody>
-            {recent.map((day) => (
-              <tr key={day.id}>
-                <td className="whitespace-nowrap">{formatDate(day.id)}</td>
-                <td>{formatNumber(day.restingHR)}</td>
-                <td>{formatNumber(day.hrv)}</td>
-                <td>{day.sleepSecs ? formatNumber(day.sleepSecs / 3600, 1) : '–'}</td>
-                <td>{formatNumber(form(day.ctl, day.atl))}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+    </details>
+  );
+}
+
+function StrengthPanel() {
+  return (
+    <div className="hud-panel grid gap-5 p-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] sm:p-6">
+      <div>
+        <p className="hud-label text-accent">Kracht</p>
+        <p className="hud-figure mt-2 text-5xl text-ink">
+          {STRENGTH_TARGET}
+          <span className="data ml-2 text-sm font-normal text-muted">× per week</span>
+        </p>
+        <p className="mt-3 text-base text-muted">{STRENGTH_DAYS}</p>
       </div>
+      <ol className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
+        {STRENGTH_ROUTINE.map((exercise, index) => (
+          <li key={exercise} className="grid grid-cols-[1.75rem_1fr] border-b border-rule pb-2 text-[15px] leading-snug">
+            <span className="data text-xs text-accent">{String(index + 1).padStart(2, '0')}</span>
+            <span>{exercise}</span>
+          </li>
+        ))}
+      </ol>
     </div>
   );
 }
 
 function Reference() {
   return (
-    <div className="grid gap-8 sm:grid-cols-2">
-      <div className="article wide">
-        <table>
-          <thead>
-            <tr>
-              <th>Soort</th>
-              <th>Min/km</th>
-            </tr>
-          </thead>
-          <tbody>
-            {PACES.map((pace) => (
-              <tr key={pace.label}>
-                <td>{pace.label}</td>
-                <td>{pace.pace}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <p className="text-sm text-muted">{PACES_SOURCE}</p>
-      </div>
-      <div className="article wide">
-        <table>
-          <thead>
-            <tr>
-              <th>Dag</th>
-              <th>Vaste week</th>
-            </tr>
-          </thead>
-          <tbody>
-            {WEEK_TEMPLATE.map((session) => (
-              <tr key={session.day}>
-                <td>{session.day}</td>
-                <td>{session.text}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <p className="text-sm text-muted">Elke kwaliteitssessie begint met 3–5 km rustig inlopen en is progressief. Baan op 10–15 km-tempo, niet sneller.</p>
-      </div>
+    <div className="grid gap-4 lg:grid-cols-2">
+      <Reveal>
+        <div className="hud-panel p-5">
+          <p className="hud-label mb-3 text-accent">Tempo&apos;s</p>
+          <div className="article wide">
+            <table>
+              <thead>
+                <tr>
+                  <th>Soort</th>
+                  <th>Min/km</th>
+                </tr>
+              </thead>
+              <tbody>
+                {PACES.map((pace) => (
+                  <tr key={pace.label}>
+                    <td>{pace.label}</td>
+                    <td>{pace.pace}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="text-sm text-muted">{PACES_SOURCE}</p>
+          </div>
+        </div>
+      </Reveal>
+      <Reveal stagger={1}>
+        <div className="hud-panel p-5">
+          <p className="hud-label mb-3 text-accent">Vaste week</p>
+          <div className="article wide">
+            <table>
+              <thead>
+                <tr>
+                  <th>Dag</th>
+                  <th>Sessie</th>
+                </tr>
+              </thead>
+              <tbody>
+                {WEEK_TEMPLATE.map((session) => (
+                  <tr key={session.day}>
+                    <td>{session.day}</td>
+                    <td>{session.text}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="text-sm text-muted">Elke kwaliteitssessie begint met 3–5 km rustig inlopen en is progressief. Donderdag met de groep op drempeltempo, niet sneller. Dagen boven 13 km als double.</p>
+          </div>
+        </div>
+      </Reveal>
     </div>
   );
 }
 
-async function loadKeySessions(activities: IcuActivity[], today: string): Promise<KeySession[]> {
-  const from = addDays(today, -KEY_SESSION_DAYS);
-  const days = [...groupByWeek(activities).values()]
-    .flatMap((week) => [...week.days.values()])
-    .filter((day) => day.date > from && KEY_WEEKDAYS.includes(new Date(`${day.date}T00:00:00Z`).getUTCDay()))
-    .sort((a, b) => b.date.localeCompare(a.date));
-  return Promise.all(
-    days.map(async (day) => ({ day, laps: toLaps(await fetchIntervals(day.main.id)), planned: plannedFor(day.date) })),
+function WeekSection({ cards }: { cards: WeekCard[] }) {
+  return (
+    <div className="space-y-4">
+      <WeekGrid weeks={cards} strengthTarget={STRENGTH_TARGET} outlook={OUTLOOK} />
+      <Reveal>
+        <StrengthPanel />
+      </Reveal>
+    </div>
   );
 }
 
@@ -456,40 +505,71 @@ export default async function TrainingsplanPage() {
   ]);
   const weeks = groupByWeek(activities ?? []);
   const runs = (activities ?? []).filter(isRun);
-  const keySessions = await loadKeySessions(runs, today);
-  const wellnessDays = (wellness ?? []).slice().sort((a, b) => a.id.localeCompare(b.id));
+  const keySessions = await buildKeySessions(runs, today);
+  const hero = buildHero(weeks, today, Date.now());
+  const volume = buildVolume(weeks, today);
+  const telemetry = buildTelemetry(wellness ?? []);
+  const cards = buildWeekCards(weeks, today);
   const isUnavailable = activities === null;
 
   return (
-    <main className="min-h-screen px-5 py-12 sm:px-10">
-      <div className="mx-auto max-w-6xl">
-        <Link href="/" className="tracked text-xs text-muted hover:text-ink">
-          ← Hub
-        </Link>
-        <Header today={today} />
+    <main className="hud min-h-screen px-4 py-8 sm:px-8 sm:py-10">
+      <div className="hud-scanlines" aria-hidden="true" />
+      <div className="hud-vignette" aria-hidden="true" />
+      <div className="relative mx-auto max-w-7xl">
+        <Hero hero={hero} today={today} isLive={!isUnavailable} />
         {isUnavailable ? (
           <p className="data mt-8 border-y-2 border-accent py-3 text-sm text-accent">
             {isIntervalsConfigured() ? 'intervals.icu gaf geen data terug.' : 'INTERVALS_API_KEY of INTERVALS_ATHLETE_ID ontbreekt.'} Alleen het plan wordt getoond.
           </p>
         ) : null}
-        <Section title="12 weken" note="Gelopen / plan in km. Onder elke sessie wat er die dag echt gelopen is: km, gemiddeld tempo, gemiddelde hartslag.">
-          <PlanGrid weeks={weeks} today={today} />
+
+        <Section index="01" title="Volume" meta={`${LEAD_IN_WEEKS} weken aanloop · 12 weken blok · vooruitblik`}>
+          <Reveal>
+            <div className="hud-panel p-4 sm:p-6">
+              <div className="data mb-4 flex flex-wrap gap-x-5 gap-y-2 text-[11px] text-muted">
+                <LegendSwatch tone="h-3 w-3 rounded-t-[2px] bg-[rgba(233,233,228,0.16)]" label="plan" />
+                <LegendSwatch tone="h-3 w-2 rounded-t-[2px] bg-accent" label="gelopen" />
+                <LegendSwatch tone="h-2 w-3 bg-[rgba(233,233,228,0.3)]" label="vooruitblik, bandbreedte" />
+                <span className="flex items-center gap-2">
+                  <span className="text-accent">◆</span> wedstrijd
+                </span>
+                <span>km per week, ma–zo</span>
+              </div>
+              <VolumeChart weeks={volume} todayDayIndex={weekdayIndex(today)} />
+              <p className="mt-4 border-l-2 border-accent pl-3 text-base text-ink">{OUTLOOK}</p>
+              <VolumeTable weeks={volume} />
+            </div>
+          </Reveal>
         </Section>
-        <Section title="Aanloop" note={`De ${LEAD_IN_WEEKS} weken voor het blok.`}>
-          <LeadIn weeks={weeks} today={today} />
-        </Section>
-        <Section
-          title="Sleutelsessies"
-          note={`Di, do en za van de laatste ${KEY_SESSION_DAYS} dagen. Per lap tempo en gemiddelde hartslag; wit is een snel stuk, oranje een lap boven LTHR ${LTHR}.`}
-        >
+
+        <Section index="02" title="Sleutelsessies" meta={`di, do en za · laatste ${KEY_SESSION_DAYS} dagen`}>
           <KeySessions sessions={keySessions} />
         </Section>
-        <Section title="Herstel" note={`Laatste ${WELLNESS_DAYS / 7} weken per week (gemiddelden, CTL en ATL op de laatste dag) en de laatste ${DAILY_WELLNESS_DAYS} dagen. Vorm = CTL − ATL.`}>
-          <WellnessTables days={wellnessDays} />
+
+        <Section index="03" title="Herstel" meta={`laatste ${WELLNESS_DAYS} dagen · intervals.icu wellness`}>
+          {telemetry.days.length === 0 ? (
+            <p className="data text-sm text-muted">Geen wellnessdata.</p>
+          ) : (
+            <Reveal>
+              <Telemetry days={telemetry.days} />
+              <WellnessTable weeks={telemetry.weeks} />
+            </Reveal>
+          )}
         </Section>
-        <Section title="Tempo's en vaste week">
+
+        <Section index="04" title="12 weken" meta="gelopen / plan in km · kracht per week">
+          <WeekSection cards={cards} />
+        </Section>
+
+        <Section index="05" title="Tempo's en vaste week">
           <Reference />
         </Section>
+
+        <footer className="data mt-20 flex flex-wrap justify-between gap-2 border-t border-rule pt-4 text-[10px] uppercase tracking-[0.16em] text-muted">
+          <span>Einde transmissie</span>
+          <span>LTHR {LTHR} · kracht {STRENGTH_TARGET}×/wk</span>
+        </footer>
       </div>
     </main>
   );
