@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { getCurrentUser } from '@/lib/auth/session';
+import { LoginScreen } from '@/components/LoginScreen';
 import { loadNotebook, type Claim } from '@/lib/hardlopen/notebook';
 
 const STATUS_STYLE: Record<string, string> = {
@@ -75,6 +77,12 @@ function ClaimSection({ claim }: { claim: Claim }) {
 }
 
 export default async function HardlopenPage() {
+  const user = await getCurrentUser();
+  const isAuthed = !!user;
+  if (!isAuthed) {
+    return <LoginScreen next="/hardlopen" />;
+  }
+
   const notebook = await loadNotebook();
   return (
     <main className="min-h-screen px-5 py-12 sm:px-10">

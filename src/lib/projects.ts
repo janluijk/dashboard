@@ -18,7 +18,7 @@ export const PROJECTS: Project[] = [
     slug: 'hardlopen',
     title: 'Hardlopen',
     description: 'Wat ik weet over sneller worden op 5 tot 42,2 km.',
-    isPrivate: false,
+    isPrivate: true,
     isLive: true,
   },
   {
