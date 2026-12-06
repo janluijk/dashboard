@@ -292,8 +292,8 @@ export function buildVolume(weeks: Map<string, WeekActual>, today: string): Volu
   return [...leadIn, ...planned, ...outlook];
 }
 
-export async function buildKeySessions(activities: IcuActivity[], today: string): Promise<KeySessionView[]> {
-  const from = addDays(today, -KEY_SESSION_DAYS);
+export async function buildKeySessions(activities: IcuActivity[], today: string, windowDays = KEY_SESSION_DAYS): Promise<KeySessionView[]> {
+  const from = addDays(today, -windowDays);
   const days = [...groupByWeek(activities).values()]
     .flatMap((week) => [...week.days.values()])
     .filter((day) => day.date > from && KEY_WEEKDAYS.includes(new Date(`${day.date}T00:00:00Z`).getUTCDay()))

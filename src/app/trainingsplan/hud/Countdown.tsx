@@ -4,10 +4,16 @@ import { useEffect, useState } from 'react';
 
 const SECOND_MS = 1000;
 
+const SCALES = {
+  large: 'text-[2.6rem] sm:text-6xl lg:text-7xl',
+  medium: 'text-[2.1rem] sm:text-5xl',
+  fluid: 'text-[clamp(2rem,11.5cqi,4.75rem)]',
+};
+
 type CountdownProps = {
   targetMs: number;
   nowMs: number;
-  size: 'large' | 'medium';
+  size: 'large' | 'medium' | 'fluid';
 };
 
 function split(remainingMs: number) {
@@ -39,7 +45,7 @@ export function Countdown({ targetMs, nowMs, size }: CountdownProps) {
     return () => window.clearInterval(timer);
   }, []);
   const parts = split(targetMs - now);
-  const scale = size === 'large' ? 'text-[2.6rem] sm:text-6xl lg:text-7xl' : 'text-[2.1rem] sm:text-5xl';
+  const scale = SCALES[size];
   const separator = <span className="self-start text-rule">:</span>;
   return (
     <div className={`hud-figure flex items-start gap-2 sm:gap-3 ${scale}`} role="timer" aria-label={`${parts.days} dagen, ${parts.hours} uur, ${parts.minutes} minuten`}>

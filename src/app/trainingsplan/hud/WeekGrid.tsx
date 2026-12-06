@@ -117,21 +117,23 @@ function Card({ week, strengthTarget, maxKm }: { week: WeekCard; strengthTarget:
 export function WeekGrid({ weeks, strengthTarget, outlook }: { weeks: WeekCard[]; strengthTarget: number; outlook: string }) {
   const maxKm = Math.max(...weeks.map((week) => Math.max(week.plannedKm, week.actualKm ?? 0))) * 1.08;
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-      {weeks.map((week, index) => (
-        <Reveal key={week.number} stagger={index % 4} className="h-full">
-          <Card week={week} strengthTarget={strengthTarget} maxKm={maxKm} />
+    <div className="@container">
+      <div className="grid gap-4 @2xl:grid-cols-2 @4xl:grid-cols-3 @6xl:grid-cols-4">
+        {weeks.map((week, index) => (
+          <Reveal key={week.number} stagger={index % 4} className="h-full">
+            <Card week={week} strengthTarget={strengthTarget} maxKm={maxKm} />
+          </Reveal>
+        ))}
+        <Reveal className="col-span-full" stagger={1}>
+          <article className="hud-panel flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:gap-6">
+            <div className="shrink-0">
+              <p className="hud-label">Week 13 →</p>
+              <p className="hud-figure mt-1 text-3xl text-accent">Daarna</p>
+            </div>
+            <p className="text-lg leading-snug text-ink">{outlook}</p>
+          </article>
         </Reveal>
-      ))}
-      <Reveal className="sm:col-span-2 lg:col-span-3 xl:col-span-4" stagger={1}>
-        <article className="hud-panel flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:gap-6">
-          <div className="shrink-0">
-            <p className="hud-label">Week 13 →</p>
-            <p className="hud-figure mt-1 text-3xl text-accent">Daarna</p>
-          </div>
-          <p className="text-lg leading-snug text-ink">{outlook}</p>
-        </article>
-      </Reveal>
+      </div>
     </div>
   );
 }
