@@ -8,12 +8,14 @@ const SCALES = {
   large: 'text-[2.6rem] sm:text-6xl lg:text-7xl',
   medium: 'text-[2.1rem] sm:text-5xl',
   fluid: 'text-[clamp(2rem,11.5cqi,4.75rem)]',
+  small: 'text-[1.6rem] sm:text-[2rem]',
 };
 
 type CountdownProps = {
   targetMs: number;
   nowMs: number;
-  size: 'large' | 'medium' | 'fluid';
+  size: keyof typeof SCALES;
+  tone?: 'hud' | 'calm';
 };
 
 function split(remainingMs: number) {
@@ -38,7 +40,7 @@ function Cell({ value, unit, digits, isTicking }: { value: number; unit: string;
   );
 }
 
-export function Countdown({ targetMs, nowMs, size }: CountdownProps) {
+export function Countdown({ targetMs, nowMs, size, tone = 'hud' }: CountdownProps) {
   const [now, setNow] = useState(nowMs);
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), SECOND_MS);
@@ -46,10 +48,15 @@ export function Countdown({ targetMs, nowMs, size }: CountdownProps) {
   }, []);
   const parts = split(targetMs - now);
   const scale = SCALES[size];
+  const isCalm = tone === 'calm';
   const separator = <span className="self-start text-rule">:</span>;
   return (
-    <div className={`hud-figure flex items-start gap-2 sm:gap-3 ${scale}`} role="timer" aria-label={`${parts.days} dagen, ${parts.hours} uur, ${parts.minutes} minuten`}>
-      <span className="hud-glow-text text-accent">
+    <div
+      className={`flex items-start ${isCalm ? 'zen-figure gap-2' : 'hud-figure gap-2 sm:gap-3'} ${scale}`}
+      role="timer"
+      aria-label={`${parts.days} dagen, ${parts.hours} uur, ${parts.minutes} minuten`}
+    >
+      <span className={isCalm ? 'text-accent' : 'hud-glow-text text-accent'}>
         <Cell value={parts.days} unit="dagen" digits={2} />
       </span>
       {separator}

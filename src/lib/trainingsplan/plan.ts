@@ -44,7 +44,7 @@ export const PACES: Pace[] = [
   { label: 'Rustig', pace: '5:00–5:20' },
   { label: 'Marathon (MP)', pace: '~4:00 doel; sub-3 groep 4:15–4:20' },
   { label: 'Drempel dinsdag', pace: '3:52–3:58' },
-  { label: 'Drempel donderdag (groep)', pace: '3:50–3:55' },
+  { label: 'Sub-drempel donderdag (groep)', pace: '3:55–4:00' },
   { label: 'Halve marathon', pace: '3:47' },
   { label: '15 km', pace: '3:44' },
 ];
@@ -53,7 +53,7 @@ export const WEEK_TEMPLATE: PlannedSession[] = [
   { day: 'ma', text: '13 km rustig + 6×20 s versnellingen, + kracht' },
   { day: 'di', text: 'Zelf drempel, rustig inlopen, progressief' },
   { day: 'wo', text: '13 km rustig + 6×20 s versnellingen (vanaf wk 10 + double 3 km)' },
-  { day: 'do', text: 'Groep, stukken op drempeltempo, lang in- en uitlopen' },
+  { day: 'do', text: 'Groep, 6–10×1 km op 3:55–4:00, meer stukken als zaterdag rustig is' },
   { day: 'vr', text: '13 km rustig' },
   { day: 'za', text: 'Lange duurloop 26–32 km (groep), gels oefenen, + kracht (of zo)' },
   { day: 'zo', text: '13 km rustig (groeit met een double tot 13 + 7 km)' },
@@ -64,17 +64,17 @@ type WeekRow = [number, string, number, boolean, [Weekday, string, boolean?][]];
 const ROWS: WeekRow[] = [
   [1, '2026-12-07', 110, false, [
     ['di', '4×2 km op 3:55, pauze 1 min (13 km rustig als de benen nog pijn doen)'],
-    ['do', 'Groep, ~5 km stukken op 3:52–3:58, ~17 km totaal'],
+    ['do', 'Groep, 6×1 km op 3:55–4:00 (sub-drempel)'],
     ['za', '26 km rustig'],
   ]],
   [2, '2026-12-14', 112, false, [
     ['di', '3×3 km op 3:55, pauze 90 s'],
-    ['do', 'Groep, ~6 km stukken op 3:50–3:55, ~18 km'],
+    ['do', 'Groep, 8×1 km op 3:55–4:00'],
     ['za', '27 km rustig'],
   ]],
   [3, '2026-12-21', 114, false, [
     ['di', '3×3 km op 3:52'],
-    ['do', 'Groep (of zelf 6×1 km op 3:52), ~18 km'],
+    ['do', 'Groep of zelf, 8×1 km op 3:55–4:00'],
     ['za', '28 km rustig'],
   ]],
   [4, '2026-12-28', 112, true, [
@@ -84,12 +84,12 @@ const ROWS: WeekRow[] = [
   ]],
   [5, '2027-01-04', 116, false, [
     ['di', '2×5 km op 3:55, pauze 2 min'],
-    ['do', 'Groep, ~7 km stukken op 3:50–3:55, ~18 km'],
+    ['do', 'Groep, 10×1 km op 3:55–4:00 (zaterdag rustig)'],
     ['za', '28 km, laatste 5 km op 4:10'],
   ]],
   [6, '2027-01-11', 118, false, [
     ['di', '3×3 km op 3:52'],
-    ['do', 'Groep, ~6 km stukken op 3:50–3:55'],
+    ['do', 'Groep, 8×1 km op 3:55–4:00'],
     ['za', '28 km met 3×3 km met de sub-3 groep (4:15–4:20), gels oefenen'],
   ]],
   [7, '2027-01-18', 105, true, [
@@ -100,28 +100,28 @@ const ROWS: WeekRow[] = [
   ]],
   [8, '2027-01-25', 116, false, [
     ['di', '15 km rustig (herstel na de halve)'],
-    ['do', 'Groep, licht, ~5 km stukken op 3:52–3:58'],
+    ['do', 'Groep, 6×1 km op 3:55–4:00 (zaterdag 3×6)'],
     ['za', '28–30 km met 3×6 km met de sub-3 groep (4:15–4:20), gels oefenen'],
   ]],
   [9, '2027-02-01', 110, true, [
     ['di', '3×3 km op 3:55'],
     ['do', '13 km rustig'],
     ['za', '8 km + versnellingen'],
-    ['zo', 'Asselronde (25 van Apeldoorn), 1:36 (3:50), start 11:30 Loolaan', true],
+    ['zo', 'Asselronde (25 van Apeldoorn), 1:36 (3:50), start 11:30 Loolaan. Optie: marathonsimulatie op 3:58–4:02', true],
   ]],
   [10, '2027-02-08', 120, false, [
     ['di', '15 km rustig (herstel na de Asselronde)'],
-    ['do', 'Groep, ~6 km stukken op 3:50–3:55, ~18 km'],
+    ['do', 'Groep, 10×1 km op 3:55–4:00 (zaterdag rustig)'],
     ['za', '32 km rustig (groep easy)'],
   ]],
   [11, '2027-02-15', 124, false, [
     ['di', '2×5 km op 3:55'],
-    ['do', 'Groep, licht, ~5 km stukken'],
+    ['do', 'Groep, 6×1 km op 3:55–4:00 (zaterdag 5-6-7)'],
     ['za', '30 km met 5-6-7 km: 5 en 6 met de groep, 7 op 4:00, gels oefenen'],
   ]],
-  [12, '2027-02-22', 128, false, [
+  [12, '2027-02-22', 130, false, [
     ['di', '3×3 km op 3:55'],
-    ['do', 'Groep, licht, ~5 km stukken'],
+    ['do', 'Groep, 6×1 km op 3:55–4:00 (zaterdag 6-8-6)'],
     ['za', '32 km met 6-8-6 km: 6 en 8 met de groep, laatste 6 op 4:00, gels oefenen'],
   ]],
 ];
@@ -134,7 +134,7 @@ export const PLAN: PlanWeek[] = ROWS.map(([number, start, km, isApproximate, ses
   sessions: sessions.map(([day, text, isRace]) => ({ day, text, isRace })),
 }));
 
-export const OUTLOOK = 'Daarna: wk van 1 mrt piek 130–140 km (za 6 mrt 2×4 km MP met de groep), vanaf 8 mrt taperen naar de marathon op 20 mrt.';
+export const OUTLOOK = 'Daarna: wk 12 en wk van 1 mrt de twee piekweken (130 en 130–140 km) (za 6 mrt 2×4 km MP met de groep), vanaf 8 mrt taperen naar de marathon op 20 mrt.';
 
 export const STRENGTH_DAYS = 'za of zo (na de lange duurloop) en ma, sportschool';
 

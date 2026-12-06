@@ -4,7 +4,7 @@ import type { FoodToday, TodayStat, TodayView, WorkoutView } from '@/lib/trainin
 import { Reveal } from './Reveal';
 import { Sparkline } from './Sparkline';
 
-function formatDecimal(value: number, digits: number): string {
+export function formatDecimal(value: number, digits: number): string {
   return value.toFixed(digits).replace('.', ',');
 }
 
@@ -128,7 +128,7 @@ function WorkoutCard({ workout }: { workout: WorkoutView }) {
   );
 }
 
-function deltaText(stat: TodayStat): string | null {
+export function deltaText(stat: TodayStat): string | null {
   const isMissing = stat.value === null || stat.average === null;
   if (isMissing) {
     return null;

@@ -1,7 +1,8 @@
+import { cookies } from 'next/headers';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { formatKm, formatPace } from '@/lib/stafkaart/card-data';
-import { fetchActivities, fetchWellness, isIntervalsConfigured } from '@/lib/trainingsplan/intervals';
+import { fetchActivities, fetchWellness, isIntervalsConfigured, type IcuActivity, type IcuWellness } from '@/lib/trainingsplan/intervals';
 import { BLOCK_START, LTHR, OUTLOOK, PACES, PACES_SOURCE, PLAN, RACES, STRENGTH_DAYS, STRENGTH_ROUTINE, STRENGTH_TARGET, WEEK_TEMPLATE } from '@/lib/trainingsplan/plan';
 import { addDays, blockEnd, daysBetween, groupByWeek, isRun, todayInAmsterdam } from '@/lib/trainingsplan/summary';
 import { buildThisWeek, buildToday, DINNER_BY_WEEKDAY } from '@/lib/trainingsplan/today';
@@ -32,9 +33,12 @@ import { Telemetry } from './hud/Telemetry';
 import { ThisWeekPanel } from './hud/ThisWeek';
 import { TodayPanels } from './hud/Today';
 import { VolumeChart } from './hud/VolumeChart';
+import { ViewToggle } from './hud/ViewToggle';
 import { VolumeGauge } from './hud/VolumeGauge';
 import { WeekGrid } from './hud/WeekGrid';
 import { SECTIONS, sectionById } from './sections';
+import { DEFAULT_VIEW_MODE, parseViewMode, VIEW_COOKIE, type ViewMode, type ViewParam } from './view-mode';
+import { ZenView } from './ZenView';
 import './hud.css';
 
 const PACE_STEP_SECONDS = 30;
@@ -54,7 +58,7 @@ function formatNumber(value: number | null, digits = 0): string {
 function Section({ id, title, meta, children }: { id: string; title?: string; meta?: string; children: ReactNode }) {
   const spec = sectionById(id);
   return (
-    <section id={spec.id} tabIndex={-1} aria-labelledby={`${spec.id}-title`} className="hud-section hud-scrolly mt-16 sm:mt-24">
+    <section id={spec.id} tabIndex={-1} aria-labelledby={`${spec.id}-title`} className="hud-section hud-scrolly mt-24 sm:mt-36">
       <Reveal>
         <div className="flex items-end gap-3 sm:gap-4">
           <span className="hud-figure text-3xl text-accent/40 sm:text-4xl">{spec.index}</span>
@@ -156,18 +160,19 @@ function Hero({ hero, today, isLive, share }: { hero: HeroData; today: string; i
   return (
     <header className="@container">
       <Reveal>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-3">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-3 border-b border-rule pb-3">
           {share ? (
-            <span className="tracked border border-accent px-2 py-0.5 text-[10px] text-accent">Gedeeld, alleen lezen, geldig tot {share.untilLabel}</span>
+            <span className="tracked me-auto border border-accent px-2 py-0.5 text-[10px] text-accent">Gedeeld, alleen lezen, geldig tot {share.untilLabel}</span>
           ) : (
-            <Link href="/" className="tracked text-xs text-muted hover:text-ink">
+            <Link href="/" className="tracked me-auto text-xs text-muted hover:text-ink">
               ← Hub
             </Link>
           )}
-          <p className="data flex items-center gap-2 text-[10px] uppercase tracking-[0.16em] text-muted">
+          <p className="data order-last flex basis-full items-center gap-2 text-[10px] uppercase tracking-[0.16em] text-muted sm:order-none sm:basis-auto">
             <span className={isLive ? 'hud-dot' : 'inline-block h-[7px] w-[7px] rounded-full bg-muted'} />
             {isLive ? 'Live · intervals.icu · ververst per 15 min' : 'Geen verbinding met intervals.icu'}
           </p>
+          <ViewToggle mode="full" />
         </div>
       </Reveal>
       <Reveal stagger={1}>
@@ -474,7 +479,23 @@ function Reference() {
   );
 }
 
-export async function TrainingsplanView({ share }: { share: ShareInfo | null }) {
+type Source = {
+  today: string;
+  activities: IcuActivity[] | null;
+  wellness: IcuWellness[] | null;
+  share: ShareInfo | null;
+};
+
+async function resolveViewMode(param: ViewParam): Promise<ViewMode> {
+  const fromParam = parseViewMode(param);
+  if (fromParam) {
+    return fromParam;
+  }
+  const jar = await cookies();
+  return parseViewMode(jar.get(VIEW_COOKIE)?.value) ?? DEFAULT_VIEW_MODE;
+}
+
+async function loadSource(share: ShareInfo | null): Promise<Source> {
   const today = todayInAmsterdam();
   const newest = today < blockEnd() ? today : blockEnd();
   const oldest = addDays(BLOCK_START, -LEAD_IN_WEEKS * 7);
@@ -482,6 +503,29 @@ export async function TrainingsplanView({ share }: { share: ShareInfo | null }) 
     fetchActivities(oldest, newest),
     fetchWellness(addDays(today, -WELLNESS_DAYS + 1), today),
   ]);
+  return { today, activities, wellness, share };
+}
+
+function Zen({ today, activities, wellness, share }: Source) {
+  const allActivities = activities ?? [];
+  return (
+    <ZenView
+      hero={buildHero(groupByWeek(allActivities), today, Date.now())}
+      today={buildToday(allActivities, wellness ?? [], today)}
+      week={buildThisWeek(allActivities, today)}
+      hasWellness={(wellness ?? []).length > 0}
+      isUnavailable={activities === null}
+      share={share}
+    />
+  );
+}
+
+export async function TrainingsplanView({ share, viewParam }: { share: ShareInfo | null; viewParam: ViewParam }) {
+  const [mode, source] = await Promise.all([resolveViewMode(viewParam), loadSource(share)]);
+  return mode === 'zen' ? <Zen {...source} /> : <FullView {...source} />;
+}
+
+async function FullView({ today, activities, wellness, share }: Source) {
   const allActivities = activities ?? [];
   const weeks = groupByWeek(allActivities);
   const runs = allActivities.filter(isRun);
@@ -615,7 +659,7 @@ export async function TrainingsplanView({ share }: { share: ShareInfo | null }) 
             </details>
           </Section>
 
-          <footer className="data mt-20 flex flex-wrap justify-between gap-2 border-t border-rule pt-4 text-[10px] uppercase tracking-[0.16em] text-muted">
+          <footer className="data mt-28 flex flex-wrap justify-between gap-2 border-t border-rule pt-4 text-[10px] uppercase tracking-[0.16em] text-muted">
             <span>Einde transmissie</span>
             <span>
               LTHR {LTHR} · kracht {STRENGTH_TARGET}×/wk

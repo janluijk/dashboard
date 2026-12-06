@@ -5,6 +5,7 @@ import { connection } from 'next/server';
 import { todayInAmsterdam } from '@/lib/trainingsplan/summary';
 import { formatDate } from '@/lib/trainingsplan/view';
 import { TrainingsplanView } from '../../TrainingsplanView';
+import type { ViewParam } from '../../view-mode';
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -21,7 +22,12 @@ function isCodeValid(code: string, expected: string): boolean {
   return timingSafeEqual(digest(code), digest(expected));
 }
 
-export default async function SharedTrainingsplanPage({ params }: { params: Promise<{ code: string }> }) {
+type SharedPageProps = {
+  params: Promise<{ code: string }>;
+  searchParams: Promise<{ view?: ViewParam }>;
+};
+
+export default async function SharedTrainingsplanPage({ params, searchParams }: SharedPageProps) {
   await connection();
   const { code } = await params;
   const expected = process.env.TRAININGSPLAN_SHARE_CODE ?? '';
@@ -35,5 +41,6 @@ export default async function SharedTrainingsplanPage({ params }: { params: Prom
     notFound();
   }
   const untilLabel = formatDate(until, { day: 'numeric', month: 'long', year: 'numeric' });
-  return <TrainingsplanView share={{ untilLabel }} />;
+  const { view } = await searchParams;
+  return <TrainingsplanView share={{ untilLabel }} viewParam={view} />;
 }
