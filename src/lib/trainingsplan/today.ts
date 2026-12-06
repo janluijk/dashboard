@@ -1,6 +1,6 @@
 import type { IcuActivity, IcuWellness } from './intervals';
 import { DINNERS, LONG_RUN_FUEL, STANDARD_DAY, type Dinner, type Meal } from './nutrition';
-import { BLOCK_START, PACES, PLAN, STRENGTH_TARGET, WEEK_TEMPLATE, type Pace, type Weekday } from './plan';
+import { BLOCK_START, DOUBLES, PACES, PLAN, STRENGTH_TARGET, WEEK_TEMPLATE, type Pace, type Weekday } from './plan';
 import { addDays, daysBetween, isRun, mondayOf } from './summary';
 import { formatDate } from './view';
 
@@ -8,7 +8,6 @@ const WEEKDAYS: Weekday[] = ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'];
 const TREND_DAYS = 14;
 const AVERAGE_DAYS = 7;
 const LONG_RUN_MIN_KM = 20;
-const DOUBLE_FROM_WEEK = 10;
 
 export const DINNER_BY_WEEKDAY: Record<Weekday, string> = {
   ma: 'Rijst met kip',
@@ -119,16 +118,10 @@ function isStrength(activity: IcuActivity): boolean {
   return activity.type === 'WeightTraining';
 }
 
-function doubleFor(weekday: Weekday, weekNumber: number | null, source: DayPlan['source']): string | null {
-  const isTemplate = source === 'template';
-  if (!isTemplate) {
-    return null;
-  }
-  const isWednesdayDouble = weekday === 'wo' && (weekNumber ?? 0) >= DOUBLE_FROM_WEEK;
-  if (isWednesdayDouble) {
-    return 'Double + 3 km';
-  }
-  return weekday === 'zo' ? 'Double mag, tot 13 + 7 km' : null;
+function doubleFor(weekday: Weekday, weekNumber: number | null): string | null {
+  const extraKm = weekNumber === null ? undefined : DOUBLES[weekNumber]?.[weekday];
+  const hasDouble = extraKm !== undefined;
+  return hasDouble ? `Double + ${extraKm} km` : null;
 }
 
 function strengthFor(weekday: Weekday, isRace: boolean): string | null {
@@ -217,7 +210,7 @@ export function planFor(date: string): DayPlan {
     weekKm: week?.km ?? null,
     isRace,
     isLongRun: isLongRunText(session.text),
-    double: doubleFor(weekday, weekNumber, source),
+    double: doubleFor(weekday, weekNumber),
     strength: strengthFor(weekday, isRace),
     paces: pacesFor(weekday, session.text, isRace),
     plannedKm: plannedDistance(session.text),

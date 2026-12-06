@@ -13,19 +13,19 @@ export type Dinner = {
 export const NUTRITION_BASIS = {
   weightKg: 71,
   heightCm: 178,
-  kcalPerDay: 3800,
-  proteinGramsPerDay: 155,
-  carbGramsPerDay: 500,
-  note: 'Schatting voor 71 kg en 110–130 km per week. Geen tellen: de vaste dag dekt het.',
+  kcalPerDay: 3700,
+  proteinGramsPerDay: 185,
+  carbGramsPerDay: 470,
+  note: 'Schatting voor 71 kg, 178 cm, ~30 jaar, zittend werk en 110–130 km per week: rust ~1680 kcal, dagelijks leven ~750, hardlopen ~1,0 kcal per kg per km (1100–1250), kracht ~40. Samen 3550–3750 kcal. Geen tellen: de vaste dag dekt het.',
 };
 
 export const STANDARD_DAY: Meal[] = [
-  { moment: 'Ontbijt', food: '100 g havermout in 300 ml melk, banaan, 30 g noten, 250 g skyr of kwark met honing', kcal: 950, proteinGrams: 45 },
-  { moment: '10:30', food: '2 stuks fruit + 2 plakken ontbijtkoek', kcal: 350 },
-  { moment: 'Lunch', food: '5 volkoren boterhammen (kaas, ei of kipfilet, pindakaas), glas melk, tomaat of komkommer', kcal: 850, proteinGrams: 40 },
-  { moment: 'Voor de training', food: 'Banaan + 2 rijstwafels of een boterham met jam', kcal: 300 },
-  { moment: 'Na de training', food: 'Avondeten uit de rotatie, binnen een uur', kcal: 1000, proteinGrams: 45 },
-  { moment: 'Voor het slapen', food: '250 g kwark of yoghurt met muesli', kcal: 350, proteinGrams: 25 },
+  { moment: 'Ontbijt', food: '100 g havermout in 300 ml melk, banaan, 30 g noten, 250 g skyr of kwark met honing', kcal: 1000, proteinGrams: 55 },
+  { moment: '10:30', food: '2 stuks fruit + 2 plakken ontbijtkoek', kcal: 330, proteinGrams: 5 },
+  { moment: 'Lunch', food: '4 volkoren boterhammen met halvarine (2 kaas, 1 ei, 1 pindakaas), glas melk, tomaat of komkommer', kcal: 885, proteinGrams: 45 },
+  { moment: 'Voor de training', food: 'Banaan + 2 rijstwafels of een boterham met jam', kcal: 200, proteinGrams: 3 },
+  { moment: 'Na de training', food: 'Avondeten uit de rotatie, binnen een uur', kcal: 1000, proteinGrams: 50 },
+  { moment: 'Voor het slapen', food: '250 g magere kwark met 40 g muesli', kcal: 300, proteinGrams: 27 },
 ];
 
 export const DINNER_PORTION = '125 g droge pasta of rijst (of 400 g aardappel) + 150 g vlees, vis of peulvruchten + 250 g groente + scheut olie';
