@@ -163,7 +163,7 @@ function pacesFor(weekday: Weekday, text: string, isRace: boolean): Pace[] {
     add('Drempel dinsdag');
   }
   if (weekday === 'do' && /groep|drempel/i.test(text)) {
-    add('Drempel donderdag (groep)');
+    add('Donderdag groep');
   }
   if (/sub-3|4:00|\bMP\b/.test(text)) {
     add('Marathon (MP)');

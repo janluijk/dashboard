@@ -16,7 +16,7 @@ export const NUTRITION_BASIS = {
   kcalPerDay: 3700,
   proteinGramsPerDay: 185,
   carbGramsPerDay: 470,
-  note: 'Schatting voor 71 kg, 178 cm, ~30 jaar, zittend werk en 110–130 km per week: rust ~1680 kcal, dagelijks leven ~750, hardlopen ~1,0 kcal per kg per km (1100–1250), kracht ~40. Samen 3550–3750 kcal. Geen tellen: de vaste dag dekt het.',
+  note: 'Schatting voor 71 kg, 178 cm, 23 jaar, zittend werk en 110–130 km per week: rust ~1710 kcal, dagelijks leven ~750, hardlopen ~1,0 kcal per kg per km (1100–1250), kracht ~40. Samen 3600–3750 kcal. Geen tellen: de vaste dag dekt het.',
 };
 
 export const STANDARD_DAY: Meal[] = [
