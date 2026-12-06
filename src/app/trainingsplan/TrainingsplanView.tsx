@@ -5,6 +5,19 @@ import { formatKm, formatPace } from '@/lib/stafkaart/card-data';
 import { fetchActivities, fetchWellness, isIntervalsConfigured, type IcuActivity, type IcuWellness } from '@/lib/trainingsplan/intervals';
 import { BLOCK_START, LTHR, OUTLOOK, PACES, PACES_SOURCE, PLAN, RACES, STRENGTH_DAYS, STRENGTH_ROUTINE, STRENGTH_TARGET, WEEK_TEMPLATE } from '@/lib/trainingsplan/plan';
 import { addDays, blockEnd, daysBetween, groupByWeek, isRun, todayInAmsterdam } from '@/lib/trainingsplan/summary';
+import {
+  buildLoopIndex,
+  LOOP_EASY_HR,
+  LOOP_FAST_PART_SECONDS_PER_KM,
+  LOOP_GAP_DAYS,
+  LOOP_HISTORY_DAYS,
+  LOOP_MAX_KM,
+  LOOP_MIN_KM,
+  LOOP_REFERENCE_HR,
+  LOOP_WINDOW,
+  loopDeltaText,
+  type LoopIndex,
+} from '@/lib/trainingsplan/loop';
 import { buildThisWeek, buildToday, DINNER_BY_WEEKDAY } from '@/lib/trainingsplan/today';
 import {
   buildHero,
@@ -25,6 +38,7 @@ import {
 import { Countdown } from './hud/Countdown';
 import { CountUp } from './hud/CountUp';
 import { LapChart, type LapScale } from './hud/LapChart';
+import { LoopChart } from './hud/LoopChart';
 import { NutritionContent, SleepContent } from './hud/Nutrition';
 import { Reveal } from './hud/Reveal';
 import { ScrollProgress } from './hud/ScrollProgress';
@@ -397,6 +411,90 @@ function WellnessTable({ weeks }: { weeks: TelemetryWeek[] }) {
   );
 }
 
+function LoopTable({ index }: { index: LoopIndex }) {
+  return (
+    <details className="hud-details mt-4">
+      <summary className="hud-label inline-flex items-center gap-2 hover:text-ink">
+        <span className="hud-caret">▸</span> Tabel per rondje
+      </summary>
+      <div className="article wide mt-3 overflow-x-auto">
+        <table>
+          <thead>
+            <tr>
+              <th>Datum</th>
+              <th>Km</th>
+              <th>Tempo</th>
+              <th>Gem. hr</th>
+              <th>Bij hr {LOOP_REFERENCE_HR}</th>
+              <th>Gem. {LOOP_WINDOW}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {[...index.runs].reverse().map((run) => (
+              <tr key={run.id}>
+                <td className="whitespace-nowrap">{run.label}</td>
+                <td>{formatKm(run.km)}</td>
+                <td>{formatPace(run.secondsPerKm)}</td>
+                <td>{Math.round(run.averageHr)}</td>
+                <td>{formatPace(run.normalizedSecondsPerKm)}</td>
+                <td>{run.rollingSecondsPerKm === null ? '–' : formatPace(run.rollingSecondsPerKm)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  );
+}
+
+function LoopPanel({ index }: { index: LoopIndex }) {
+  const runCount = index.runs.length;
+  const hasRuns = runCount > 0;
+  const latest = index.latestSecondsPerKm;
+  const delta = index.deltaSecondsPerKm;
+  const trend = delta !== null ? `${loopDeltaText(delta)} dan ${LOOP_WINDOW} rondjes eerder` : latest !== null ? `nog geen vergelijking, ${runCount} rondjes` : `te weinig rondjes voor een gemiddelde (${runCount})`;
+  return (
+    <div className="hud-panel p-4 sm:p-6">
+      <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-3">
+        <div className="max-w-[34rem]">
+          <p className="hud-label text-accent">Rondje-index</p>
+          <p className="mt-2 text-[15px] leading-snug text-muted">
+            Tempo op het vaste rustige rondje, omgerekend naar hr {LOOP_REFERENCE_HR}. Sneller bij dezelfde hartslag over weken is fitter; een paar dagen trager is vermoeidheid.
+          </p>
+        </div>
+        <div>
+          <div className="flex items-end gap-2">
+            <span className="hud-figure text-4xl text-ink">{latest === null ? '–' : formatPace(latest)}</span>
+            <span className="data mb-1 text-[10px] leading-tight text-muted">
+              /km bij hr {LOOP_REFERENCE_HR}
+              <br />
+              gem. laatste {LOOP_WINDOW}, schatting
+            </span>
+          </div>
+          <p className="data mt-1.5 text-[11px] text-muted">{trend}</p>
+        </div>
+      </div>
+      {hasRuns ? (
+        <>
+          <div className="data mb-2 mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[11px] text-muted">
+            <LegendSwatch tone="h-2 w-2 rounded-full bg-[rgba(233,233,228,0.62)]" label="één rondje" />
+            <LegendSwatch tone="h-[2px] w-4 bg-accent" label={`gemiddelde laatste ${LOOP_WINDOW} rondjes`} />
+            {index.hasGap ? <LegendSwatch tone="h-0 w-4 border-t border-dashed border-accent/60" label={`meer dan ${LOOP_GAP_DAYS} dagen geen rondje`} /> : null}
+            <span>laatste {LOOP_HISTORY_DAYS / 7} weken</span>
+          </div>
+          <LoopChart index={index} referenceHr={LOOP_REFERENCE_HR} windowRuns={LOOP_WINDOW} />
+        </>
+      ) : (
+        <p className="data mt-5 text-sm text-muted">Geen rondjes gevonden in de laatste {LOOP_HISTORY_DAYS / 7} weken.</p>
+      )}
+      <p className="mt-4 border-l-2 border-accent pl-3 text-sm leading-snug text-muted">
+        Rondje: eerste run van de dag op ma, wo, vr of zo, {formatKm(LOOP_MIN_KM)}–{formatKm(LOOP_MAX_KM)} km, gem. hr hoogstens {LOOP_EASY_HR}, geen stuk van een minuut of langer sneller dan {formatPace(LOOP_FAST_PART_SECONDS_PER_KM)}/km. Index = tempo × gem. hr / {LOOP_REFERENCE_HR}. Een schatting: wind, warmte en een afwijkende route zitten er nog in.
+      </p>
+      {hasRuns ? <LoopTable index={index} /> : null}
+    </div>
+  );
+}
+
 function StrengthPanel() {
   return (
     <div className="hud-panel @container p-5 sm:p-6">
@@ -498,7 +596,7 @@ async function resolveViewMode(param: ViewParam): Promise<ViewMode> {
 async function loadSource(share: ShareInfo | null): Promise<Source> {
   const today = todayInAmsterdam();
   const newest = today < blockEnd() ? today : blockEnd();
-  const oldest = addDays(BLOCK_START, -LEAD_IN_WEEKS * 7);
+  const oldest = [addDays(BLOCK_START, -LEAD_IN_WEEKS * 7), addDays(today, -LOOP_HISTORY_DAYS + 1)].sort()[0];
   const [activities, wellness] = await Promise.all([
     fetchActivities(oldest, newest),
     fetchWellness(addDays(today, -WELLNESS_DAYS + 1), today),
@@ -513,6 +611,7 @@ function Zen({ today, activities, wellness, share }: Source) {
       hero={buildHero(groupByWeek(allActivities), today, Date.now())}
       today={buildToday(allActivities, wellness ?? [], today)}
       week={buildThisWeek(allActivities, today)}
+      loop={buildLoopIndex(allActivities, today)}
       hasWellness={(wellness ?? []).length > 0}
       isUnavailable={activities === null}
       share={share}
@@ -536,6 +635,7 @@ async function FullView({ today, activities, wellness, share }: Source) {
   const cards = buildWeekCards(weeks, today);
   const todayView = buildToday(allActivities, wellness ?? [], today);
   const thisWeek = buildThisWeek(allActivities, today);
+  const loop = buildLoopIndex(allActivities, today);
   const tonight = DINNER_BY_WEEKDAY[todayView.food.weekday];
   const isUnavailable = activities === null;
 
@@ -638,6 +738,9 @@ async function FullView({ today, activities, wellness, share }: Source) {
                 </Reveal>
               )}
             </div>
+            <Reveal className="mt-4">
+              <LoopPanel index={loop} />
+            </Reveal>
           </Section>
 
           <Section id="kracht" meta={`${STRENGTH_TARGET}× per week`}>

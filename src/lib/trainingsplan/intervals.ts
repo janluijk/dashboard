@@ -11,6 +11,7 @@ export type IcuActivity = {
   average_heartrate: number | null;
   max_heartrate: number | null;
   icu_training_load: number | null;
+  interval_summary: string[] | null;
 };
 
 export type IcuWellness = {

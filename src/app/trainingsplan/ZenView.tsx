@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { formatKm, formatPace } from '@/lib/stafkaart/card-data';
 import type { DayActual, FoodToday, ThisWeek, TodayStat, TodayView, WeekDayRow, WorkoutView } from '@/lib/trainingsplan/today';
+import { LOOP_REFERENCE_HR, LOOP_WINDOW, loopDeltaText, type LoopIndex } from '@/lib/trainingsplan/loop';
 import type { HeroData } from '@/lib/trainingsplan/view';
 import { Countdown } from './hud/Countdown';
 import { deltaText, formatDecimal } from './hud/Today';
@@ -84,7 +85,30 @@ function Stat({ stat }: { stat: TodayStat }) {
   );
 }
 
-function Recovery({ stats, hasWellness }: { stats: TodayStat[]; hasWellness: boolean }) {
+function LoopLine({ loop }: { loop: LoopIndex }) {
+  const latest = loop.latestSecondsPerKm;
+  if (latest === null) {
+    return <p className="data mt-6 text-[11px] text-muted">Rondje · te weinig rondjes voor een index ({loop.runs.length})</p>;
+  }
+  const delta = loop.deltaSecondsPerKm;
+  return (
+    <p className="data mt-6 text-[11px] leading-relaxed text-muted">
+      <span className="whitespace-nowrap">
+        Rondje · <span className="text-ink">{formatPace(latest)}</span>/km bij hr {LOOP_REFERENCE_HR}, schatting
+      </span>
+      {delta === null ? null : (
+        <>
+          {' '}
+          <span className="whitespace-nowrap">
+            · {LOOP_WINDOW} rondjes: <span className="text-ink">{loopDeltaText(delta)}</span>
+          </span>
+        </>
+      )}
+    </p>
+  );
+}
+
+function Recovery({ stats, hasWellness, loop }: { stats: TodayStat[]; hasWellness: boolean; loop: LoopIndex }) {
   const shown = ZEN_STAT_KEYS.flatMap((key) => stats.filter((stat) => stat.key === key));
   return (
     <section aria-label="Herstel">
@@ -97,6 +121,7 @@ function Recovery({ stats, hasWellness }: { stats: TodayStat[]; hasWellness: boo
       ) : (
         <p className="data text-sm text-muted">Geen wellnessdata van intervals.icu.</p>
       )}
+      <LoopLine loop={loop} />
     </section>
   );
 }
@@ -189,12 +214,13 @@ type ZenViewProps = {
   hero: HeroData;
   today: TodayView;
   week: ThisWeek;
+  loop: LoopIndex;
   hasWellness: boolean;
   isUnavailable: boolean;
   share: ShareInfo | null;
 };
 
-export function ZenView({ hero, today, week, hasWellness, isUnavailable, share }: ZenViewProps) {
+export function ZenView({ hero, today, week, loop, hasWellness, isUnavailable, share }: ZenViewProps) {
   const workout = today.workouts.find((candidate) => candidate.isPrimary) ?? today.workouts[0];
   const todayRun = today.workouts.find((candidate) => candidate.heading === 'Vandaag')?.actual ?? null;
   return (
@@ -217,7 +243,7 @@ export function ZenView({ hero, today, week, hasWellness, isUnavailable, share }
             {isUnavailable ? <p className="data mt-3 text-xs text-accent">Geen verbinding met intervals.icu, alleen het plan.</p> : null}
           </div>
           <Workout workout={workout} todayRun={todayRun} />
-          <Recovery stats={today.stats} hasWellness={hasWellness} />
+          <Recovery stats={today.stats} hasWellness={hasWellness} loop={loop} />
           <Food food={today.food} />
           <Week week={week} />
           <Race hero={hero} />

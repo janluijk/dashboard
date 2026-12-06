@@ -22,7 +22,7 @@ import {
 export const LEAD_IN_WEEKS = 6;
 export const KEY_SESSION_DAYS = 21;
 export const WELLNESS_DAYS = 42;
-const KEY_WEEKDAYS = [2, 4, 6];
+export const KEY_WEEKDAYS = [2, 4, 6];
 const AVERAGE_WEEKS = 4;
 const WEEKDAY_LABELS = ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'];
 
