@@ -3,7 +3,7 @@ import Link from 'next/link';
 import type { CSSProperties, ReactNode } from 'react';
 import { formatKm, formatPace } from '@/lib/stafkaart/card-data';
 import { fetchActivities, fetchWellness, isIntervalsConfigured, type IcuActivity, type IcuWellness } from '@/lib/trainingsplan/intervals';
-import { BLOCK_START, LTHR, PACES_SOURCE, PLAN, STRENGTH_DAYS, STRENGTH_ROUTINE, STRENGTH_TARGET, WEEK_TEMPLATE } from '@/lib/trainingsplan/plan';
+import { BLOCK_START, LTHR, PACES_SOURCE, WEEK_PHILOSOPHY, PLAN, STRENGTH_DAYS, STRENGTH_ROUTINE, STRENGTH_TARGET, WEEK_TEMPLATE } from '@/lib/trainingsplan/plan';
 import { NUTRITION_BASIS } from '@/lib/trainingsplan/nutrition';
 import { addDays, blockEnd, groupByWeek, isRun, marathon, todayInAmsterdam } from '@/lib/trainingsplan/summary';
 import {
@@ -778,6 +778,9 @@ async function FullView({ today, activities, wellness, share }: Source) {
 
           <Chapter id="tempo" figure={marathonPace ? formatPace(marathonPace.from) : '–'} figureLabel={<>/km marathontempo <Estimate /></>}>
             <Reveal>
+              <p className="hud-statement">{WEEK_PHILOSOPHY}</p>
+            </Reveal>
+            <Reveal className="mt-14 sm:mt-20">
               <Panel>
                 <PanelHead
                   label={

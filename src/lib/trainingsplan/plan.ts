@@ -163,6 +163,8 @@ export const PLAN: PlanWeek[] = ROWS.map(([number, start, km, isApproximate, ses
   sessions: sessions.map(([day, text, isRace]) => ({ day, text, isRace })),
 }));
 
+export const WEEK_PHILOSOPHY = 'Volume is de motor: vijf dagen rustig op 5:00–5:20, zo langzaam dat er energie overblijft om veel te lopen. Daaromheen twee drempeldagen net onder de drempel: dinsdag alleen op 3:52–3:58, donderdag met de groep op 3:55–4:00, op hartslag gestuurd (≤ 165). Zaterdag is de lange duurloop van 26–32 km: uithouding, gels oefenen, en richting maart steeds meer marathontempo in vermoeide benen. Versnellingen houden de loopstijl soepel, en kracht voor kuiten en heupen houdt het volume blessurevrij. Na de piek van 135 km volgen twee weken taper. Bij twijfel wint volume het van intensiteit.';
+
 export const STRENGTH_LAST_DATE = '2027-03-08';
 
 export const STRENGTH_DAYS = 'za of zo (na de lange duurloop) en ma, sportschool';
