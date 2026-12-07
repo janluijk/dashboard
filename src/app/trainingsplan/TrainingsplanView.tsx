@@ -67,7 +67,7 @@ import './hud.css';
 const PACE_STEP_SECONDS = 30;
 const SLOWEST_PACE_CAP = 390;
 const RECENT_KEY_SESSION_DAYS = 7;
-const QUALITY_NOTE = 'Elke kwaliteitssessie begint met 3–5 km rustig inlopen en is progressief. Donderdag met de groep op drempeltempo, niet sneller. Dagen boven 13 km als double.';
+const QUALITY_NOTE = 'Elke kwaliteitssessie begint met 3–5 km rustig inlopen en is progressief. Donderdag met de groep op 3:55–4:00, hr ≤ 165, in blokken van 2–3 km. Dagen boven 13 km als double.';
 
 export type ShareInfo = { untilLabel: string };
 
@@ -151,7 +151,7 @@ function RaceClock({ label, race, nowMs }: { label: string; race: CountdownRace;
 
 function BlockStrip({ hero, today }: { hero: HeroData; today: string }) {
   const raceWeeks = new Set(PLAN.filter((week) => week.sessions.some((session) => session.isRace)).map((week) => week.number));
-  const label = hero.blockWeek === 0 ? `T−${hero.daysToBlock} ${hero.daysToBlock === 1 ? 'dag' : 'dagen'}` : hero.status;
+  const label = hero.blockWeek === 0 ? `T−${hero.daysToBlock} ${hero.daysToBlock === 1 ? 'dag' : 'dagen'}` : `wk ${hero.blockWeek}/${hero.blockWeeks}`;
   return (
     <div>
       <div className="flex items-baseline justify-between gap-3">
@@ -159,7 +159,7 @@ function BlockStrip({ hero, today }: { hero: HeroData; today: string }) {
           Blok <span className="text-ink">{hero.rangeLabel}</span>
         </span>
         <span className="data text-[11px] text-accent">
-          wk {hero.blockWeek}/{hero.blockWeeks} · {label}
+          {label}
         </span>
       </div>
       <div className="mt-3 grid grid-cols-12 gap-1">
@@ -702,9 +702,7 @@ async function FullView({ today, activities, wellness, share }: Source) {
                 </Reveal>
                 <Reveal stagger={1} className="h-full">
                   <Panel className="h-full">
-                    <PanelHead label="Volume">
-                      <span className="data text-[10px] text-muted">{hero.weekPlanKm ? `${hero.weekPlanLabel}: ${hero.weekPlanKm} km` : ''}</span>
-                    </PanelHead>
+                    <PanelHead label="Volume" />
                     <div className="mt-6">
                       <VolumeGauge
                         km={hero.weekKm}

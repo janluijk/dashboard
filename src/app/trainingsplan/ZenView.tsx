@@ -128,7 +128,7 @@ function Recovery({ stats, hasWellness, loop }: { stats: TodayStat[]; hasWellnes
 
 function Food({ food }: { food: FoodToday }) {
   const meal = food.nextMeal;
-  const fuelSteps = food.longRun?.steps.filter((step) => step.text !== food.dinnerNote) ?? [];
+  const fuelSteps = food.longRun?.steps.filter((step) => !meal.isDinner || step.text !== food.dinnerNote) ?? [];
   return (
     <section aria-labelledby="zen-meal">
       <Label>
@@ -248,11 +248,6 @@ export function ZenView({ hero, today, week, loop, hasWellness, isUnavailable, s
           <Food food={today.food} />
           <Week week={week} />
           <Race hero={hero} />
-          <p>
-            <Link href="?view=full" className="tracked text-[11px] text-muted hover:text-ink">
-              Volledig dashboard →
-            </Link>
-          </p>
         </div>
       </div>
     </main>

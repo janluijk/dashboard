@@ -1,5 +1,5 @@
 import type { IcuActivity, IcuWellness } from './intervals';
-import { DINNER_MOMENT, DINNERS, LONG_RUN_FUEL, STANDARD_DAY, type Dinner, type Meal } from './nutrition';
+import { DINNER_MOMENT, DINNERS, LONG_RUN_FUEL, STANDARD_DAY, type Dinner } from './nutrition';
 import { BLOCK_START, DOUBLES, PACES, PLAN, STRENGTH_TARGET, WEEK_TEMPLATE, type Pace, type Weekday } from './plan';
 import { addDays, daysBetween, isRun, minuteInAmsterdam, mondayOf } from './summary';
 import { formatDate } from './view';
@@ -77,9 +77,7 @@ export type NextMeal = {
 export type FoodToday = {
   weekday: Weekday;
   nextMeal: NextMeal;
-  meals: Meal[];
   totalKcal: number;
-  totalProteinGrams: number;
   dinner: Dinner;
   dinnerNote: string | null;
   longRun: { title: string; steps: FuelStep[] } | null;
@@ -346,9 +344,7 @@ function buildFood(today: string, nowMs: number): FoodToday {
   return {
     weekday,
     nextMeal: buildNextMeal(minuteInAmsterdam(nowMs), dinner, dinnerNote),
-    meals: STANDARD_DAY,
     totalKcal: STANDARD_DAY.reduce((sum, meal) => sum + meal.kcal, 0),
-    totalProteinGrams: STANDARD_DAY.reduce((sum, meal) => sum + (meal.proteinGrams ?? 0), 0),
     dinner,
     dinnerNote,
     longRun,

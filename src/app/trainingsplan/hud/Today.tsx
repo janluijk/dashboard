@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { formatKm, formatPace } from '@/lib/stafkaart/card-data';
 import type { FoodToday, TodayStat, TodayView, WorkoutView } from '@/lib/trainingsplan/today';
-import { DINNER_MOMENT } from '@/lib/trainingsplan/nutrition';
 import { Reveal } from './Reveal';
 import { Sparkline } from './Sparkline';
 
@@ -177,40 +176,17 @@ function StatsPanel({ stats }: { stats: TodayStat[] }) {
 }
 
 function FoodPanel({ food }: { food: FoodToday }) {
+  const meal = food.nextMeal;
   return (
     <div className="hud-panel flex h-full flex-col p-4 sm:p-5">
-      <div className="flex items-baseline justify-between gap-3">
-        <span className="hud-label text-accent">Eten vandaag</span>
-        <span className="data text-[10px] text-muted">
-          {food.totalKcal} kcal · {food.totalProteinGrams} g eiwit
-        </span>
-      </div>
-      <ol className="mt-3 grid gap-px">
-        {food.meals.map((meal) => {
-          const isDinner = meal.moment === DINNER_MOMENT;
-          const isNext = meal.moment === food.nextMeal.moment;
-          return (
-            <li key={meal.moment} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 border-b border-rule py-1.5">
-              <span className="min-w-0">
-                <span className={`hud-label me-2 ${isNext ? 'text-accent' : 'text-ink'}`}>
-                  {isNext ? '▸ ' : ''}
-                  {meal.moment}
-                </span>
-                <span className="block truncate text-[13px] leading-snug text-muted" title={meal.food}>
-                  {isDinner ? (
-                    <>
-                      <span className="text-accent">Vanavond: {food.dinner.name}</span> · {food.dinnerNote ?? food.dinner.detail}
-                    </>
-                  ) : (
-                    meal.food
-                  )}
-                </span>
-              </span>
-              <span className="data text-xs text-ink">{meal.kcal}</span>
-            </li>
-          );
-        })}
-      </ol>
+      <span className="hud-label text-accent">Eerstvolgend · {meal.isDinner ? 'vanavond' : meal.moment.toLowerCase()}</span>
+      <p className="mt-3 font-serif text-2xl leading-snug text-ink">{meal.name}</p>
+      <p className="mt-1.5 text-[15px] leading-snug text-muted">{meal.detail}</p>
+      {meal.isDinner ? null : (
+        <p className="data mt-4 border-t border-rule pt-3 text-[11px] text-muted">
+          Vanavond <span className="text-ink">{food.dinner.name}</span>
+        </p>
+      )}
       {food.longRun ? (
         <div className="mt-3 border border-dashed border-accent/60 p-3">
           <p className="hud-label text-accent">{food.longRun.title}</p>
@@ -225,7 +201,7 @@ function FoodPanel({ food }: { food: FoodToday }) {
         </div>
       ) : null}
       <a href="#eten" className="hud-label mt-auto pt-3 hover:text-ink">
-        Volledig eetplan →
+        Hele dag →
       </a>
     </div>
   );
