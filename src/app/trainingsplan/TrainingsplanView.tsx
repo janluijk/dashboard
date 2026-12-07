@@ -4,7 +4,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { formatKm, formatPace } from '@/lib/stafkaart/card-data';
 import { fetchActivities, fetchWellness, isIntervalsConfigured, type IcuActivity, type IcuWellness } from '@/lib/trainingsplan/intervals';
 import { BLOCK_START, LTHR, OUTLOOK, PACES_SOURCE, PLAN, STRENGTH_DAYS, STRENGTH_ROUTINE, STRENGTH_TARGET, WEEK_TEMPLATE } from '@/lib/trainingsplan/plan';
-import { RECOVERY_SIGNAL } from '@/lib/trainingsplan/nutrition';
+import { NUTRITION_BASIS, RECOVERY_SIGNAL } from '@/lib/trainingsplan/nutrition';
 import { addDays, blockEnd, groupByWeek, isRun, marathon, todayInAmsterdam } from '@/lib/trainingsplan/summary';
 import {
   buildLoopIndex,
@@ -151,16 +151,14 @@ function RaceClock({ label, race, nowMs }: { label: string; race: CountdownRace;
 
 function BlockStrip({ hero, today }: { hero: HeroData; today: string }) {
   const raceWeeks = new Set(PLAN.filter((week) => week.sessions.some((session) => session.isRace)).map((week) => week.number));
-  const label = hero.blockWeek === 0 ? `T−${hero.daysToBlock} ${hero.daysToBlock === 1 ? 'dag' : 'dagen'}` : `wk ${hero.blockWeek}/${hero.blockWeeks}`;
+  const label = hero.blockWeek === 0 ? `T−${hero.daysToBlock} ${hero.daysToBlock === 1 ? 'dag' : 'dagen'}` : null;
   return (
     <div>
       <div className="flex items-baseline justify-between gap-3">
         <span className="hud-label">
           Blok <span className="text-ink">{hero.rangeLabel}</span>
         </span>
-        <span className="data text-[11px] text-accent">
-          {label}
-        </span>
+        {label ? <span className="data text-[11px] text-accent">{label}</span> : null}
       </div>
       <div className="mt-3 grid grid-cols-12 gap-1">
         {PLAN.map((week) => {
@@ -711,7 +709,6 @@ async function FullView({ today, activities, wellness, share }: Source) {
                         weekLabel={hero.weekLabel}
                         longestKm={hero.weekLongestKm}
                         runCount={hero.weekRunCount}
-                        recentAverageKm={hero.recentAverageKm}
                       />
                     </div>
                   </Panel>
@@ -749,8 +746,8 @@ async function FullView({ today, activities, wellness, share }: Source) {
             </Disclosure>
           </Chapter>
 
-          <Chapter id="eten" figure={<CountUp value={todayView.food.totalKcal} />} figureLabel={<>kcal per dag <Estimate /></>}>
-            <NutritionContent tonight={tonight} nextMoment={todayView.food.nextMeal.moment} />
+          <Chapter id="eten" figure={<CountUp value={NUTRITION_BASIS.kcalPerDay} />} figureLabel={<>kcal per dag <Estimate /></>}>
+            <NutritionContent weekday={todayView.food.weekday} tonight={tonight} nextMoment={todayView.food.nextMeal.moment} />
           </Chapter>
 
           <Chapter id="slaap" figure={loop.latestSecondsPerKm === null ? '–' : formatPace(loop.latestSecondsPerKm)} figureLabel={<>/km rondje bij hr {LOOP_REFERENCE_HR} <Estimate /></>}>
@@ -854,12 +851,6 @@ async function FullView({ today, activities, wellness, share }: Source) {
             <KeySessions sessions={keySessions} />
           </Chapter>
 
-          <footer className="data mt-40 flex flex-wrap justify-between gap-2 border-t border-rule pt-5 text-[10px] uppercase tracking-[0.16em] text-muted">
-            <span>Einde transmissie</span>
-            <span>
-              LTHR {LTHR} ≈ · kracht {STRENGTH_TARGET}×/wk
-            </span>
-          </footer>
         </div>
       </div>
     </main>

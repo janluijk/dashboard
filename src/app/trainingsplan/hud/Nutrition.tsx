@@ -101,7 +101,7 @@ function DayPanel({ tonight, nextMoment }: { tonight: string; nextMoment: string
   );
 }
 
-function DinnerStrip({ tonight }: { tonight: string }) {
+function DinnerStrip({ weekday }: { weekday: Weekday }) {
   const detailOf = (name: string) => DINNERS.find((dinner) => dinner.name === name)?.detail ?? '';
   return (
     <div className="hud-panel @container p-6 sm:p-10">
@@ -112,7 +112,7 @@ function DinnerStrip({ tonight }: { tonight: string }) {
       <ol className="hud-dinners mt-8">
         {WEEKDAY_ORDER.map((day, index) => {
           const name = DINNER_BY_WEEKDAY[day];
-          const isTonight = name === tonight;
+          const isTonight = day === weekday;
           const isFree = /vrij/i.test(name);
           return (
             <li key={day} className={`hud-dinner-day ${isTonight ? 'is-tonight' : ''} ${isFree ? 'is-free' : ''}`} title={detailOf(name)} style={{ '--stagger': index } as CSSProperties}>
@@ -162,14 +162,14 @@ function Checks() {
   );
 }
 
-export function NutritionContent({ tonight, nextMoment }: { tonight: string; nextMoment: string }) {
+export function NutritionContent({ weekday, tonight, nextMoment }: { weekday: Weekday; tonight: string; nextMoment: string }) {
   return (
     <div className="@container grid gap-6 sm:gap-8">
       <Reveal>
         <DayPanel tonight={tonight} nextMoment={nextMoment} />
       </Reveal>
       <Reveal>
-        <DinnerStrip tonight={tonight} />
+        <DinnerStrip weekday={weekday} />
       </Reveal>
       <Reveal>
         <LongRunFuel />

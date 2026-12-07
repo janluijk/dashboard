@@ -92,9 +92,6 @@ export function SideNav({ sections }: { sections: SectionSpec[] }) {
           ))}
         </ol>
       </div>
-      <p className="hud-label mt-5 ps-[14px]">
-        Anker <span className="data normal-case tracking-normal text-ink">#{active}</span>
-      </p>
     </nav>
   );
 }

@@ -37,9 +37,7 @@ function Workout({ workout, todayRun }: { workout: WorkoutView; todayRun: DayAct
   const isTodayRunShownSeparately = workout.heading !== 'Vandaag' && hasRun(todayRun);
   return (
     <section aria-labelledby="zen-workout">
-      <Label tone="accent">
-        {workout.heading} · {plan.label}
-      </Label>
+      <Label tone="accent">{workout.heading === 'Vandaag' ? workout.heading : `${workout.heading} · ${plan.label}`}</Label>
       <h1 id="zen-workout" className={`mt-3 font-serif text-[1.85rem] leading-[1.18] sm:text-[2.75rem] sm:leading-[1.12] ${plan.isRace ? 'text-accent' : 'text-ink'}`}>
         {plan.text}
       </h1>
@@ -135,7 +133,13 @@ function Food({ food }: { food: FoodToday }) {
         <span id="zen-meal">{meal.isDinner ? 'Vanavond' : `Eerstvolgend · ${meal.moment}`}</span>
       </Label>
       <p className="mt-2 font-serif text-xl leading-snug text-ink sm:text-2xl">
-        {meal.name} <span className="text-muted">· {meal.detail.toLowerCase()}</span>
+        {meal.isDinner ? (
+          <>
+            {meal.name} <span className="text-muted">· {meal.detail.toLowerCase()}</span>
+          </>
+        ) : (
+          meal.detail
+        )}
       </p>
       {food.longRun ? (
         <p className="mt-2 text-[15px] leading-snug text-muted">

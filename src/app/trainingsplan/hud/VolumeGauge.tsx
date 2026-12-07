@@ -17,7 +17,6 @@ type GaugeProps = {
   weekLabel: string;
   longestKm: number;
   runCount: number;
-  recentAverageKm: number | null;
 };
 
 function angleFor(km: number): number {
@@ -64,7 +63,7 @@ function Ticks() {
   );
 }
 
-export function VolumeGauge({ km, planKm, planLabel, weekLabel, longestKm, runCount, recentAverageKm }: GaugeProps) {
+export function VolumeGauge({ km, planKm, planLabel, weekLabel, longestKm, runCount }: GaugeProps) {
   const planAngle = planKm === null ? null : angleFor(planKm);
   const planInner = planAngle === null ? null : pointAt(planAngle, RADIUS - 14);
   const planOuter = planAngle === null ? null : pointAt(planAngle, RADIUS + 8);
@@ -113,7 +112,7 @@ export function VolumeGauge({ km, planKm, planLabel, weekLabel, longestKm, runCo
           <span className="hud-label mt-2">km · {weekLabel}</span>
         </div>
       </div>
-      <dl className="mt-6 grid grid-cols-3 border-t border-rule pt-5 text-center">
+      <dl className="mt-6 grid grid-cols-2 border-t border-rule pt-5 text-center">
         <div>
           <dt className="hud-label">Langste</dt>
           <dd className="data mt-1 text-sm">{formatDecimal(longestKm, 1)}</dd>
@@ -121,10 +120,6 @@ export function VolumeGauge({ km, planKm, planLabel, weekLabel, longestKm, runCo
         <div>
           <dt className="hud-label">Runs</dt>
           <dd className="data mt-1 text-sm">{runCount}</dd>
-        </div>
-        <div>
-          <dt className="hud-label">Gem. 4 wk</dt>
-          <dd className="data mt-1 text-sm">{recentAverageKm === null ? '–' : formatDecimal(recentAverageKm, 0)}</dd>
         </div>
       </dl>
     </div>

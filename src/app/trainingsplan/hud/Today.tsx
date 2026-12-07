@@ -118,11 +118,6 @@ function WorkoutCard({ workout }: { workout: WorkoutView }) {
       ) : null}
       <div className="mt-auto grid gap-3">
         <RunResult workout={workout} />
-        {plan.weekNumber && plan.weekKm ? (
-          <p className="data border-t border-rule pt-3 text-[11px] text-muted">
-            Week {plan.weekNumber} van het blok · plan <span className="text-ink">{plan.weekKm} km</span>
-          </p>
-        ) : null}
       </div>
     </article>
   );
@@ -180,8 +175,8 @@ function FoodPanel({ food }: { food: FoodToday }) {
   return (
     <div className="hud-panel flex h-full flex-col p-4 sm:p-5">
       <span className="hud-label text-accent">Eerstvolgend · {meal.isDinner ? 'vanavond' : meal.moment.toLowerCase()}</span>
-      <p className="mt-3 font-serif text-2xl leading-snug text-ink">{meal.name}</p>
-      <p className="mt-1.5 text-[15px] leading-snug text-muted">{meal.detail}</p>
+      {meal.isDinner ? <p className="mt-3 font-serif text-2xl leading-snug text-ink">{meal.name}</p> : null}
+      <p className={meal.isDinner ? 'mt-1.5 text-[15px] leading-snug text-muted' : 'mt-3 font-serif text-xl leading-snug text-ink'}>{meal.detail}</p>
       {meal.isDinner ? null : (
         <p className="data mt-4 border-t border-rule pt-3 text-[11px] text-muted">
           Vanavond <span className="text-ink">{food.dinner.name}</span>

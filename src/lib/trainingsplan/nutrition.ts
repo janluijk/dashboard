@@ -1,6 +1,5 @@
 export type Meal = {
   moment: string;
-  name: string;
   food: string;
   untilMinute: number;
   kcal: number;
@@ -24,12 +23,12 @@ export const NUTRITION_BASIS = {
 export const DINNER_MOMENT = 'Na de training';
 
 export const STANDARD_DAY: Meal[] = [
-  { moment: 'Ontbijt', name: 'Havermout met skyr', food: '100 g havermout in 300 ml melk, banaan, 30 g noten, 250 g skyr of kwark met honing', untilMinute: 9 * 60 + 30, kcal: 1000, proteinGrams: 55 },
-  { moment: 'Tussendoor', name: 'Fruit en ontbijtkoek', food: '2 stuks fruit + 2 plakken ontbijtkoek, rond 10:30', untilMinute: 12 * 60, kcal: 330, proteinGrams: 5 },
-  { moment: 'Lunch', name: 'Brood', food: '4 volkoren boterhammen met halvarine (2 kaas, 1 ei, 1 pindakaas), glas melk, tomaat of komkommer', untilMinute: 14 * 60, kcal: 885, proteinGrams: 45 },
-  { moment: 'Voor de training', name: 'Banaan en rijstwafels', food: 'Banaan + 2 rijstwafels of een boterham met jam', untilMinute: 18 * 60, kcal: 200, proteinGrams: 3 },
-  { moment: DINNER_MOMENT, name: 'Avondeten', food: 'Avondeten uit de rotatie, binnen een uur', untilMinute: 21 * 60, kcal: 1000, proteinGrams: 50 },
-  { moment: 'Voor het slapen', name: 'Kwark met muesli', food: '250 g magere kwark met 40 g muesli', untilMinute: 24 * 60, kcal: 300, proteinGrams: 27 },
+  { moment: 'Ontbijt', food: '100 g havermout in 300 ml melk, banaan, 30 g noten, 250 g skyr of kwark met honing', untilMinute: 9 * 60 + 30, kcal: 1000, proteinGrams: 55 },
+  { moment: 'Tussendoor', food: '2 stuks fruit + 2 plakken ontbijtkoek, rond 10:30', untilMinute: 12 * 60, kcal: 330, proteinGrams: 5 },
+  { moment: 'Lunch', food: '4 volkoren boterhammen met halvarine (2 kaas, 1 ei, 1 pindakaas), glas melk, tomaat of komkommer', untilMinute: 14 * 60, kcal: 885, proteinGrams: 45 },
+  { moment: 'Voor de training', food: 'Banaan + 2 rijstwafels of een boterham met jam', untilMinute: 18 * 60, kcal: 200, proteinGrams: 3 },
+  { moment: DINNER_MOMENT, food: 'Avondeten uit de rotatie, binnen een uur', untilMinute: 21 * 60, kcal: 1000, proteinGrams: 50 },
+  { moment: 'Voor het slapen', food: '250 g magere kwark met 40 g muesli', untilMinute: 24 * 60, kcal: 300, proteinGrams: 27 },
 ];
 
 export const DINNER_PORTION = '125 g droge pasta of rijst (of 400 g aardappel) + 150 g vlees, vis of peulvruchten + 250 g groente + scheut olie';

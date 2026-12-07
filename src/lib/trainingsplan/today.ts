@@ -77,7 +77,6 @@ export type NextMeal = {
 export type FoodToday = {
   weekday: Weekday;
   nextMeal: NextMeal;
-  totalKcal: number;
   dinner: Dinner;
   dinnerNote: string | null;
   longRun: { title: string; steps: FuelStep[] } | null;
@@ -326,7 +325,7 @@ function buildNextMeal(minute: number, dinner: Dinner, dinnerNote: string | null
   if (isDinner) {
     return { moment: upcoming.moment, name: dinner.name, detail: dinnerNote ?? dinner.detail, isDinner };
   }
-  return { moment: upcoming.moment, name: upcoming.name, detail: upcoming.food, isDinner };
+  return { moment: upcoming.moment, name: upcoming.moment, detail: upcoming.food, isDinner };
 }
 
 function buildFood(today: string, nowMs: number): FoodToday {
@@ -344,7 +343,6 @@ function buildFood(today: string, nowMs: number): FoodToday {
   return {
     weekday,
     nextMeal: buildNextMeal(minuteInAmsterdam(nowMs), dinner, dinnerNote),
-    totalKcal: STANDARD_DAY.reduce((sum, meal) => sum + meal.kcal, 0),
     dinner,
     dinnerNote,
     longRun,

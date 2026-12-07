@@ -44,18 +44,18 @@ export const PACES: Pace[] = [
   { label: 'Rustig', pace: '5:00–5:20' },
   { label: 'Marathon (MP)', pace: '~4:00 doel; sub-3 groep 4:15–4:20' },
   { label: 'Drempel dinsdag', pace: '3:52–3:58' },
-  { label: 'Donderdag groep', pace: '3:55–4:00, hr ≤ 165' },
+  { label: 'Donderdag groep', pace: '3:55–4:00' },
   { label: 'Halve marathon', pace: '3:47' },
   { label: '15 km', pace: '3:44' },
 ];
 
 export const WEEK_TEMPLATE: PlannedSession[] = [
-  { day: 'ma', text: '13 km rustig + 6×20 s versnellingen, + kracht' },
+  { day: 'ma', text: '13 km rustig + 6×20 s versnellingen' },
   { day: 'di', text: 'Zelf drempel, rustig inlopen, progressief' },
   { day: 'wo', text: '13 km rustig + 6×20 s versnellingen' },
   { day: 'do', text: 'Groep, 6–10 km in blokken op 3:55–4:00, hr ≤ 165' },
   { day: 'vr', text: '13 km rustig' },
-  { day: 'za', text: 'Lange duurloop 26–32 km (groep), gels oefenen, + kracht (of zo)' },
+  { day: 'za', text: 'Lange duurloop 26–32 km (groep), gels oefenen' },
   { day: 'zo', text: '13 km rustig' },
 ];
 
