@@ -17,7 +17,6 @@ const PLAN_INK_STRONG = 'rgba(233, 233, 228, 0.24)';
 type Region = { kind: VolumeWeek['kind']; label: string; shortLabel: string };
 
 const REGIONS: Region[] = [
-  { kind: 'lead-in', label: 'Aanloop', shortLabel: 'Aanloop' },
   { kind: 'plan', label: 'Blok · 12 weken', shortLabel: 'Blok' },
   { kind: 'outlook', label: 'Daarna', shortLabel: 'Daarna' },
 ];
@@ -83,7 +82,7 @@ export function VolumeChart({ weeks, todayDayIndex }: { weeks: VolumeWeek[]; tod
 
   return (
     <div ref={ref} className="relative">
-      <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className="block max-w-full" role="img" aria-label="Weekvolume: plan tegenover gelopen km per week, aanloop, blok en vooruitblik">
+      <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className="block max-w-full" role="img" aria-label="Weekvolume: plan tegenover gelopen km per week, blok en vooruitblik">
         <defs>
           <linearGradient id="volume-actual" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#ff7a3d" />
@@ -269,7 +268,7 @@ export function VolumeChart({ weeks, todayDayIndex }: { weeks: VolumeWeek[]; tod
           x={centerX(hovered)}
           y={MARGIN.top + 10}
           containerWidth={width}
-          title={`${hoveredWeek.kind === 'plan' ? `Week ${hoveredWeek.tag}` : hoveredWeek.kind === 'lead-in' ? `Aanloop ${hoveredWeek.tag}` : hoveredWeek.tag} · ${hoveredWeek.label}`}
+          title={`${hoveredWeek.kind === 'plan' ? `Week ${hoveredWeek.tag}` : hoveredWeek.tag} · ${hoveredWeek.label}`}
           rows={tooltipRows(hoveredWeek)}
         />
       ) : null}

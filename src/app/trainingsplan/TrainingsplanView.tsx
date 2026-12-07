@@ -29,7 +29,6 @@ import {
   buildWeekCards,
   buildWeekRhythm,
   formatDate,
-  LEAD_IN_WEEKS,
   WELLNESS_DAYS,
   weekdayIndex,
   type CountdownRace,
@@ -270,15 +269,16 @@ function VolumeTable({ weeks }: { weeks: VolumeWeek[] }) {
 type VolumeStep = { label: string; value: string; unit: string; note: string };
 
 function volumeSteps(weeks: VolumeWeek[], marathonLabel: string): VolumeStep[] {
-  const leadIn = weeks.filter((week) => week.kind === 'lead-in' && week.actualKm !== null && !week.isCurrent);
-  const leadAverage = leadIn.length > 0 ? leadIn.reduce((sum, week) => sum + (week.actualKm ?? 0), 0) / leadIn.length : null;
   const planned = PLAN.map((week) => week.km);
   const peak = weeks.find((week) => week.rangeKm !== null)?.rangeKm ?? null;
   return [
-    { label: 'Aanloop', value: leadAverage === null ? '–' : formatNumber(leadAverage), unit: 'km gem.', note: `${leadIn.length} weken gelopen` },
     { label: 'Blok', value: `${planned[0]}→${Math.max(...planned)}`, unit: 'km', note: `${PLAN.length} weken plan` },
     { label: 'Piek', value: peak ? `${peak[0]}–${peak[1]}` : '–', unit: 'km', note: `taper naar ${marathonLabel}` },
   ];
+}
+
+function blockKm(weeks: VolumeWeek[]): number {
+  return weeks.filter((week) => week.kind === 'plan').reduce((sum, week) => sum + (week.actualKm ?? 0), 0);
 }
 
 function VolumeStory({ weeks, todayDayIndex, marathonLabel }: { weeks: VolumeWeek[]; todayDayIndex: number; marathonLabel: string }) {
@@ -537,7 +537,7 @@ function strengthWeeks(weeks: VolumeWeek[]): StrengthWeek[] {
     .map((week) => ({
       start: week.start,
       tag: week.tag,
-      label: `${week.kind === 'plan' ? `Week ${week.tag}` : `Aanloop ${week.tag}`} · ${week.label}`,
+      label: `Week ${week.tag} · ${week.label}`,
       count: week.actualKm === null ? null : week.strengthCount,
       isCurrent: week.isCurrent,
       isBlock: week.kind === 'plan',
@@ -590,7 +590,7 @@ async function resolveViewMode(param: ViewParam): Promise<ViewMode> {
 async function loadSource(share: ShareInfo | null): Promise<Source> {
   const today = todayInAmsterdam();
   const newest = today < blockEnd() ? today : blockEnd();
-  const oldest = [addDays(BLOCK_START, -LEAD_IN_WEEKS * 7), addDays(today, -LOOP_HISTORY_DAYS + 1)].sort()[0];
+  const oldest = [BLOCK_START, addDays(today, -LOOP_HISTORY_DAYS + 1)].sort()[0];
   const [activities, wellness] = await Promise.all([
     fetchActivities(oldest, newest),
     fetchWellness(addDays(today, -WELLNESS_DAYS + 1), today),
@@ -635,8 +635,7 @@ async function FullView({ today, activities, wellness, share }: Source) {
   const ladder = buildPaceLadder();
   const tonight = DINNER_BY_WEEKDAY[todayView.food.weekday];
   const isUnavailable = activities === null;
-  const timelineWeeks = volume.filter((week) => week.kind !== 'lead-in');
-  const focusStart = timelineWeeks.find((week) => week.isCurrent)?.start ?? (today < BLOCK_START ? PLAN[0].start : null);
+  const focusStart = volume.find((week) => week.isCurrent)?.start ?? (today < BLOCK_START ? PLAN[0].start : null);
   const marathonRace = marathon();
   const marathonLabel = formatDate(marathonRace.date, { day: 'numeric', month: 'short' });
   const marathonPace = ladder.find((rung) => /marathon/i.test(rung.label))?.marks[0] ?? null;
@@ -719,14 +718,14 @@ async function FullView({ today, activities, wellness, share }: Source) {
 
           <Chapter
             id="volume"
-            kicker={`${LEAD_IN_WEEKS} weken aanloop, ${PLAN.length} weken blok, dan de piek`}
-            figure={hero.recentAverageKm === null ? '–' : <CountUp value={hero.recentAverageKm} />}
-            figureLabel="km per week, gem. 4 wk"
+            kicker={`${PLAN.length} weken blok, dan de piek`}
+            figure={<CountUp value={blockKm(volume)} />}
+            figureLabel="km gelopen in het blok"
           >
             <VolumeStory weeks={volume} todayDayIndex={weekdayIndex(today)} marathonLabel={marathonLabel} />
           </Chapter>
 
-          <Chapter id="weken" kicker={hero.rangeLabel} figure={<CountUp value={PLAN.length} />} figureLabel={`weken · ${timelineWeeks.reduce((sum, week) => sum + week.races.length, 0)} wedstrijden`}>
+          <Chapter id="weken" kicker={hero.rangeLabel} figure={<CountUp value={PLAN.length} />} figureLabel={`weken · ${volume.reduce((sum, week) => sum + week.races.length, 0)} wedstrijden`}>
             <Reveal>
               <Panel>
                 <PanelHead label="Km per week">
@@ -737,7 +736,7 @@ async function FullView({ today, activities, wellness, share }: Source) {
                   </span>
                 </PanelHead>
                 <div className="mt-10">
-                  <BlockTimeline weeks={timelineWeeks} focusStart={focusStart} today={today} sessions={weekSessions()} />
+                  <BlockTimeline weeks={volume} focusStart={focusStart} today={today} sessions={weekSessions()} />
                 </div>
               </Panel>
             </Reveal>

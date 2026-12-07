@@ -19,11 +19,9 @@ import {
   type WellnessWeek,
 } from './summary';
 
-export const LEAD_IN_WEEKS = 6;
 export const KEY_SESSION_DAYS = 21;
 export const WELLNESS_DAYS = 42;
 export const KEY_WEEKDAYS = [2, 4, 6];
-const AVERAGE_WEEKS = 4;
 const WEEKDAY_LABELS = ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'];
 
 export type CountdownRace = {
@@ -54,7 +52,6 @@ export type HeroData = {
   weekDays: HeroDay[];
   weekLongestKm: number;
   weekRunCount: number;
-  recentAverageKm: number | null;
 };
 
 export type VolumeRace = { name: string; short: string; dateLabel: string; dayIndex: number; isA: boolean };
@@ -62,7 +59,7 @@ export type VolumeRace = { name: string; short: string; dateLabel: string; dayIn
 export type VolumeWeek = {
   start: string;
   label: string;
-  kind: 'lead-in' | 'plan' | 'outlook';
+  kind: 'plan' | 'outlook';
   tag: string;
   plannedKm: number | null;
   isApproximate: boolean;
@@ -196,9 +193,6 @@ export function buildHero(weeks: Map<string, WeekActual>, today: string, nowMs: 
   const actual = weeks.get(weekStart);
   const race = nextRace(today);
   const finalRace = marathon();
-  const completedStarts = Array.from({ length: AVERAGE_WEEKS }, (_, index) => addDays(weekStart, -(index + 1) * 7));
-  const hasHistory = completedStarts.some((start) => weeks.has(start));
-  const recentAverageKm = hasHistory ? completedStarts.reduce((sum, start) => sum + (weeks.get(start)?.km ?? 0), 0) / AVERAGE_WEEKS : null;
   const firstWeek = PLAN[0];
   const weekPlanKm = planWeek?.km ?? (isBeforeBlock ? firstWeek.km : null);
   const weekPlanLabel = planWeek ? `Plan week ${planWeek.number}` : isBeforeBlock ? `Plan week 1, vanaf ${formatDate(BLOCK_START, { day: 'numeric', month: 'short' })}` : 'Geen plan';
@@ -222,7 +216,6 @@ export function buildHero(weeks: Map<string, WeekActual>, today: string, nowMs: 
     }),
     weekLongestKm: actual?.longestKm ?? 0,
     weekRunCount: actual?.runCount ?? 0,
-    recentAverageKm,
   };
 }
 
@@ -264,10 +257,6 @@ export function buildVolume(weeks: Map<string, WeekActual>, today: string): Volu
       label: formatDate(start, { day: 'numeric', month: 'short' }),
     };
   };
-  const leadIn: VolumeWeek[] = Array.from({ length: LEAD_IN_WEEKS }, (_, index) => {
-    const start = addDays(BLOCK_START, (index - LEAD_IN_WEEKS) * 7);
-    return { start, kind: 'lead-in', tag: `−${LEAD_IN_WEEKS - index}`, plannedKm: null, isApproximate: false, rangeKm: null, ...actualFor(start) };
-  });
   const planned: VolumeWeek[] = PLAN.map((week) => ({
     start: week.start,
     kind: 'plan',
@@ -289,7 +278,7 @@ export function buildVolume(weeks: Map<string, WeekActual>, today: string): Volu
       ...actualFor(week.start),
     };
   });
-  return [...leadIn, ...planned, ...outlook];
+  return [...planned, ...outlook];
 }
 
 export async function buildKeySessions(activities: IcuActivity[], today: string, windowDays = KEY_SESSION_DAYS): Promise<KeySessionView[]> {
