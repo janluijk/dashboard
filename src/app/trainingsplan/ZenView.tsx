@@ -3,8 +3,9 @@ import type { ReactNode } from 'react';
 import { formatKm, formatPace } from '@/lib/stafkaart/card-data';
 import type { DayActual, FoodToday, ThisWeek, TodayStat, TodayView, WeekDayRow, WorkoutView } from '@/lib/trainingsplan/today';
 import { LOOP_REFERENCE_HR, LOOP_WINDOW, loopDeltaText, type LoopIndex } from '@/lib/trainingsplan/loop';
-import type { HeroData } from '@/lib/trainingsplan/view';
+import type { HeroData, Journey as JourneyData } from '@/lib/trainingsplan/view';
 import { Countdown } from './hud/Countdown';
+import { Journey } from './hud/Journey';
 import { deltaText, formatDecimal } from './hud/Today';
 import { ViewToggle } from './hud/ViewToggle';
 import type { ShareInfo } from './TrainingsplanView';
@@ -217,6 +218,7 @@ function Race({ hero }: { hero: HeroData }) {
 
 type ZenViewProps = {
   hero: HeroData;
+  journey: JourneyData;
   today: TodayView;
   week: ThisWeek;
   loop: LoopIndex;
@@ -225,7 +227,7 @@ type ZenViewProps = {
   share: ShareInfo | null;
 };
 
-export function ZenView({ hero, today, week, loop, hasWellness, isUnavailable, share }: ZenViewProps) {
+export function ZenView({ hero, journey, today, week, loop, hasWellness, isUnavailable, share }: ZenViewProps) {
   const workout = today.workouts.find((candidate) => candidate.isPrimary) ?? today.workouts[0];
   const todayRun = today.workouts.find((candidate) => candidate.heading === 'Vandaag')?.actual ?? null;
   return (
@@ -251,6 +253,7 @@ export function ZenView({ hero, today, week, loop, hasWellness, isUnavailable, s
           <Recovery stats={today.stats} hasWellness={hasWellness} loop={loop} />
           <Food food={today.food} />
           <Week week={week} />
+          <Journey journey={journey} tone="calm" />
           <Race hero={hero} />
         </div>
       </div>

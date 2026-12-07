@@ -414,3 +414,39 @@ export function buildWeekCards(weeks: Map<string, WeekActual>, today: string): W
     };
   });
 }
+
+export type JourneyRace = { label: string; pct: number; isA: boolean; isPast: boolean; isFinish: boolean };
+
+export type JourneyWeek = { tag: string; pct: number; isCurrent: boolean };
+
+export type Journey = {
+  progressPct: number;
+  day: number;
+  totalDays: number;
+  blockKm: number;
+  races: JourneyRace[];
+  weeks: JourneyWeek[];
+};
+
+function journeyLabel(name: string): string {
+  const startsWithDistance = /^\d/.test(name);
+  return startsWithDistance ? name : name.split(' ')[0];
+}
+
+export function buildJourney(weeks: Map<string, WeekActual>, today: string): Journey {
+  const finish = marathon();
+  const totalDays = daysBetween(BLOCK_START, finish.date);
+  const elapsed = Math.min(totalDays, Math.max(0, daysBetween(BLOCK_START, today)));
+  const hasStarted = today >= BLOCK_START;
+  const pctOf = (date: string) => (Math.min(totalDays, Math.max(0, daysBetween(BLOCK_START, date))) / totalDays) * 100;
+  const currentStart = mondayOf(today);
+  const starts = [...PLAN.map((week) => ({ start: week.start, tag: String(week.number) })), ...OUTLOOK_WEEKS.map((week) => ({ start: week.start, tag: week.label.slice(0, 1) }))];
+  return {
+    progressPct: hasStarted ? Math.min(100, ((elapsed + 0.5) / totalDays) * 100) : 0,
+    day: hasStarted ? elapsed + 1 : 0,
+    totalDays,
+    blockKm: starts.filter((week) => week.start <= today).reduce((sum, week) => sum + (weeks.get(week.start)?.km ?? 0), 0),
+    races: RACES.map((race) => ({ label: journeyLabel(race.name), pct: pctOf(race.date), isA: !!race.isA, isPast: race.date < today, isFinish: race.date === finish.date })),
+    weeks: starts.map((week) => ({ tag: week.tag, pct: pctOf(week.start), isCurrent: week.start === currentStart })),
+  };
+}

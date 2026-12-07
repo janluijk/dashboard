@@ -22,6 +22,7 @@ import {
 import { buildThisWeek, buildToday, DINNER_BY_WEEKDAY, strengthSlots } from '@/lib/trainingsplan/today';
 import {
   buildHero,
+  buildJourney,
   buildKeySessions,
   buildPaceLadder,
   buildTelemetry,
@@ -33,6 +34,7 @@ import {
   weekdayIndex,
   type CountdownRace,
   type HeroData,
+  type Journey as JourneyData,
   type KeySessionView,
   type TelemetryWeek,
   type VolumeWeek,
@@ -42,6 +44,7 @@ import { Countdown } from './hud/Countdown';
 import { CountUp } from './hud/CountUp';
 import { Disclosure } from './hud/Disclosure';
 import { Estimate, InfoTip } from './hud/InfoTip';
+import { Journey } from './hud/Journey';
 import { LapChart, type LapScale } from './hud/LapChart';
 import { LoopChart } from './hud/LoopChart';
 import { NutritionContent, SleepRules } from './hud/Nutrition';
@@ -148,37 +151,7 @@ function RaceClock({ label, race, nowMs }: { label: string; race: CountdownRace;
   );
 }
 
-function BlockStrip({ hero, today }: { hero: HeroData; today: string }) {
-  const raceWeeks = new Set(PLAN.filter((week) => week.sessions.some((session) => session.isRace)).map((week) => week.number));
-  const label = hero.blockWeek === 0 ? `T−${hero.daysToBlock} ${hero.daysToBlock === 1 ? 'dag' : 'dagen'}` : null;
-  return (
-    <div>
-      <div className="flex items-baseline justify-between gap-3">
-        <span className="hud-label">
-          Blok <span className="text-ink">{hero.rangeLabel}</span>
-        </span>
-        {label ? <span className="data text-[11px] text-accent">{label}</span> : null}
-      </div>
-      <div className="mt-3 grid grid-cols-12 gap-1">
-        {PLAN.map((week) => {
-          const isCurrent = week.number === hero.blockWeek;
-          const isNext = hero.blockWeek === 0 && week.number === 1;
-          const isPast = addDays(week.start, 6) < today;
-          const tone = isCurrent ? 'hud-segment-lit' : isNext ? 'hud-segment-next' : isPast ? 'bg-ink/50' : 'bg-[#262626]';
-          return (
-            <div key={week.number} className="flex flex-col items-center gap-1">
-              <span className={`h-2 text-[8px] leading-none ${raceWeeks.has(week.number) ? 'text-accent' : 'text-transparent'}`}>◆</span>
-              <span className={`block h-2.5 w-full ${tone}`} />
-              <span className={`data text-[9px] ${isCurrent || isNext ? 'text-accent' : 'text-muted'}`}>{week.number}</span>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-function Hero({ hero, today, isLive, share }: { hero: HeroData; today: string; isLive: boolean; share: ShareInfo | null }) {
+function Hero({ hero, journey, isLive, share }: { hero: HeroData; journey: JourneyData; isLive: boolean; share: ShareInfo | null }) {
   const isMarathonNext = hero.nextRace?.name === hero.marathon.name && hero.nextRace?.targetMs === hero.marathon.targetMs;
   const hasTwoClocks = !!hero.nextRace && !isMarathonNext;
   return (
@@ -200,17 +173,19 @@ function Hero({ hero, today, isLive, share }: { hero: HeroData; today: string; i
         </div>
       </Reveal>
       <Reveal stagger={1}>
-        <div className="hud-depart mt-10 grid gap-x-12 gap-y-8 sm:mt-16 @4xl:grid-cols-[auto_minmax(0,30rem)] @4xl:items-end @4xl:justify-between">
-          <div>
-            <p className="hud-label">{hero.todayLabel}</p>
-            <h1 className="hud-title mt-3 font-serif text-[clamp(3.4rem,10vw,8.5rem)] leading-[0.9] tracking-[-0.02em]">Trainingsplan</h1>
-            <p className="data mt-5 text-sm text-accent">{hero.status}</p>
-          </div>
-          <BlockStrip hero={hero} today={today} />
+        <div className="hud-depart mt-10 sm:mt-16">
+          <p className="hud-label">{hero.todayLabel}</p>
+          <h1 className="hud-title mt-3 font-serif text-[clamp(3.4rem,10vw,8.5rem)] leading-[0.9] tracking-[-0.02em]">Trainingsplan</h1>
+          <p className="data mt-5 text-sm text-accent">{hero.status}</p>
         </div>
       </Reveal>
       <Reveal stagger={2}>
-        <div className="hud-panel @container mt-10 p-6 sm:mt-14 sm:px-10 sm:py-9">
+        <div className="hud-panel mt-10 px-6 pb-5 pt-6 sm:mt-14 sm:px-10 sm:pb-7 sm:pt-8">
+          <Journey journey={journey} />
+        </div>
+      </Reveal>
+      <Reveal stagger={3}>
+        <div className="hud-panel @container mt-6 p-6 sm:mt-8 sm:px-10 sm:py-9">
           <span className="hud-orbit" aria-hidden="true" />
           <div className={`grid gap-8 ${hasTwoClocks ? '@2xl:grid-cols-[minmax(0,1fr)_minmax(0,1.06fr)] @2xl:gap-12' : ''}`}>
             {hasTwoClocks && hero.nextRace ? <RaceClock label="Volgende wedstrijd" race={hero.nextRace} nowMs={hero.nowMs} /> : null}
@@ -275,10 +250,6 @@ function volumeSteps(weeks: VolumeWeek[], marathonLabel: string): VolumeStep[] {
     { label: 'Blok', value: `${planned[0]}→${Math.max(...planned)}`, unit: 'km', note: `${PLAN.length} weken plan` },
     { label: 'Piek', value: peak ? `${peak[0]}–${peak[1]}` : '–', unit: 'km', note: `taper naar ${marathonLabel}` },
   ];
-}
-
-function blockKm(weeks: VolumeWeek[]): number {
-  return weeks.filter((week) => week.kind === 'plan').reduce((sum, week) => sum + (week.actualKm ?? 0), 0);
 }
 
 function VolumeStory({ weeks, todayDayIndex, marathonLabel }: { weeks: VolumeWeek[]; todayDayIndex: number; marathonLabel: string }) {
@@ -601,9 +572,11 @@ async function loadSource(share: ShareInfo | null): Promise<Source> {
 function Zen({ today, activities, wellness, share }: Source) {
   const allActivities = activities ?? [];
   const nowMs = Date.now();
+  const weeks = groupByWeek(allActivities);
   return (
     <ZenView
-      hero={buildHero(groupByWeek(allActivities), today, nowMs)}
+      hero={buildHero(weeks, today, nowMs)}
+      journey={buildJourney(weeks, today)}
       today={buildToday(allActivities, wellness ?? [], today, nowMs)}
       week={buildThisWeek(allActivities, today)}
       loop={buildLoopIndex(allActivities, today)}
@@ -626,6 +599,7 @@ async function FullView({ today, activities, wellness, share }: Source) {
   const keySessions = await buildKeySessions(runs, today, RECENT_KEY_SESSION_DAYS);
   const nowMs = Date.now();
   const hero = buildHero(weeks, today, nowMs);
+  const journey = buildJourney(weeks, today);
   const volume = buildVolume(weeks, today);
   const telemetry = buildTelemetry(wellness ?? []);
   const cards = buildWeekCards(weeks, today);
@@ -656,7 +630,7 @@ async function FullView({ today, activities, wellness, share }: Source) {
         <div className="min-w-0">
           <TabBar sections={SECTIONS} />
           <section id="vandaag" tabIndex={-1} aria-label="Vandaag" className="hud-section pt-5 xl:pt-0">
-            <Hero hero={hero} today={today} isLive={!isUnavailable} share={share} />
+            <Hero hero={hero} journey={journey} isLive={!isUnavailable} share={share} />
             {isUnavailable ? (
               <p className="data mt-6 border-y-2 border-accent py-3 text-sm text-accent">
                 {isIntervalsConfigured() ? 'intervals.icu gaf geen data terug.' : 'INTERVALS_API_KEY of INTERVALS_ATHLETE_ID ontbreekt.'} Alleen het plan wordt getoond.
@@ -719,7 +693,7 @@ async function FullView({ today, activities, wellness, share }: Source) {
           <Chapter
             id="volume"
             kicker={`${PLAN.length} weken blok, dan de piek`}
-            figure={<CountUp value={blockKm(volume)} />}
+            figure={<CountUp value={journey.blockKm} />}
             figureLabel="km gelopen in het blok"
           >
             <VolumeStory weeks={volume} todayDayIndex={weekdayIndex(today)} marathonLabel={marathonLabel} />
