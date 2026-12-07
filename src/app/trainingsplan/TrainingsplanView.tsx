@@ -602,10 +602,11 @@ async function loadSource(share: ShareInfo | null): Promise<Source> {
 
 function Zen({ today, activities, wellness, share }: Source) {
   const allActivities = activities ?? [];
+  const nowMs = Date.now();
   return (
     <ZenView
-      hero={buildHero(groupByWeek(allActivities), today, Date.now())}
-      today={buildToday(allActivities, wellness ?? [], today)}
+      hero={buildHero(groupByWeek(allActivities), today, nowMs)}
+      today={buildToday(allActivities, wellness ?? [], today, nowMs)}
       week={buildThisWeek(allActivities, today)}
       loop={buildLoopIndex(allActivities, today)}
       hasWellness={(wellness ?? []).length > 0}
@@ -625,11 +626,12 @@ async function FullView({ today, activities, wellness, share }: Source) {
   const weeks = groupByWeek(allActivities);
   const runs = allActivities.filter(isRun);
   const keySessions = await buildKeySessions(runs, today, RECENT_KEY_SESSION_DAYS);
-  const hero = buildHero(weeks, today, Date.now());
+  const nowMs = Date.now();
+  const hero = buildHero(weeks, today, nowMs);
   const volume = buildVolume(weeks, today);
   const telemetry = buildTelemetry(wellness ?? []);
   const cards = buildWeekCards(weeks, today);
-  const todayView = buildToday(allActivities, wellness ?? [], today);
+  const todayView = buildToday(allActivities, wellness ?? [], today, nowMs);
   const thisWeek = buildThisWeek(allActivities, today);
   const loop = buildLoopIndex(allActivities, today);
   const ladder = buildPaceLadder();
@@ -750,7 +752,7 @@ async function FullView({ today, activities, wellness, share }: Source) {
           </Chapter>
 
           <Chapter id="eten" figure={<CountUp value={todayView.food.totalKcal} />} figureLabel={<>kcal per dag <Estimate /></>}>
-            <NutritionContent tonight={tonight} />
+            <NutritionContent tonight={tonight} nextMoment={todayView.food.nextMeal.moment} />
           </Chapter>
 
           <Chapter id="slaap" figure={loop.latestSecondsPerKm === null ? '–' : formatPace(loop.latestSecondsPerKm)} figureLabel={<>/km rondje bij hr {LOOP_REFERENCE_HR} <Estimate /></>}>

@@ -1,7 +1,7 @@
 import type { IcuActivity, IcuWellness } from './intervals';
-import { DINNERS, LONG_RUN_FUEL, STANDARD_DAY, type Dinner, type Meal } from './nutrition';
+import { DINNER_MOMENT, DINNERS, LONG_RUN_FUEL, STANDARD_DAY, type Dinner, type Meal } from './nutrition';
 import { BLOCK_START, DOUBLES, PACES, PLAN, STRENGTH_TARGET, WEEK_TEMPLATE, type Pace, type Weekday } from './plan';
-import { addDays, daysBetween, isRun, mondayOf } from './summary';
+import { addDays, daysBetween, isRun, minuteInAmsterdam, mondayOf } from './summary';
 import { formatDate } from './view';
 
 const WEEKDAYS: Weekday[] = ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'];
@@ -67,8 +67,16 @@ export type TodayStat = {
 
 export type FuelStep = { label: string; text: string };
 
+export type NextMeal = {
+  moment: string;
+  name: string;
+  detail: string;
+  isDinner: boolean;
+};
+
 export type FoodToday = {
   weekday: Weekday;
+  nextMeal: NextMeal;
   meals: Meal[];
   totalKcal: number;
   totalProteinGrams: number;
@@ -310,12 +318,26 @@ function splitFuel(line: string): FuelStep {
   return hasLabel ? { label: line.slice(0, separator).trim(), text: line.slice(separator + 1).trim() } : { label: '', text: line };
 }
 
-function buildFood(today: string): FoodToday {
+function dinnerOn(weekday: Weekday): Dinner {
+  return DINNERS.find((candidate) => candidate.name === DINNER_BY_WEEKDAY[weekday]) ?? DINNERS[0];
+}
+
+function buildNextMeal(minute: number, dinner: Dinner, dinnerNote: string | null): NextMeal {
+  const upcoming = STANDARD_DAY.find((meal) => minute < meal.untilMinute) ?? STANDARD_DAY[0];
+  const isDinner = upcoming.moment === DINNER_MOMENT;
+  if (isDinner) {
+    return { moment: upcoming.moment, name: dinner.name, detail: dinnerNote ?? dinner.detail, isDinner };
+  }
+  return { moment: upcoming.moment, name: upcoming.name, detail: upcoming.food, isDinner };
+}
+
+function buildFood(today: string, nowMs: number): FoodToday {
   const weekday = weekdayOf(today);
-  const dinner = DINNERS.find((candidate) => candidate.name === DINNER_BY_WEEKDAY[weekday]) ?? DINNERS[0];
+  const dinner = dinnerOn(weekday);
   const isLongRunToday = planFor(today).isLongRun;
   const isLongRunTomorrow = planFor(addDays(today, 1)).isLongRun;
   const steps = LONG_RUN_FUEL.map(splitFuel);
+  const dinnerNote = isLongRunTomorrow ? steps[0]?.text ?? null : null;
   const longRun = isLongRunTomorrow
     ? { title: 'Morgen lange duurloop', steps }
     : isLongRunToday
@@ -323,23 +345,24 @@ function buildFood(today: string): FoodToday {
       : null;
   return {
     weekday,
+    nextMeal: buildNextMeal(minuteInAmsterdam(nowMs), dinner, dinnerNote),
     meals: STANDARD_DAY,
     totalKcal: STANDARD_DAY.reduce((sum, meal) => sum + meal.kcal, 0),
     totalProteinGrams: STANDARD_DAY.reduce((sum, meal) => sum + (meal.proteinGrams ?? 0), 0),
     dinner,
-    dinnerNote: isLongRunTomorrow ? steps[0]?.text ?? null : null,
+    dinnerNote,
     longRun,
   };
 }
 
-export function buildToday(activities: IcuActivity[], wellness: IcuWellness[], today: string): TodayView {
+export function buildToday(activities: IcuActivity[], wellness: IcuWellness[], today: string, nowMs: number): TodayView {
   const isBeforeBlock = today < BLOCK_START;
   const tomorrow = addDays(today, 1);
   const workouts: WorkoutView[] = [
     { heading: 'Vandaag', plan: withStrengthProgress(planFor(today), activities), actual: actualFor(activities, today), isPrimary: !isBeforeBlock },
     { heading: 'Morgen', plan: withStrengthProgress(planFor(tomorrow), activities), actual: null, isPrimary: isBeforeBlock },
   ];
-  return { today, isBeforeBlock, workouts, stats: buildStats(wellness, today), food: buildFood(today) };
+  return { today, isBeforeBlock, workouts, stats: buildStats(wellness, today), food: buildFood(today, nowMs) };
 }
 
 export function buildThisWeek(activities: IcuActivity[], today: string): ThisWeek {

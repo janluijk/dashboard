@@ -127,14 +127,15 @@ function Recovery({ stats, hasWellness, loop }: { stats: TodayStat[]; hasWellnes
 }
 
 function Food({ food }: { food: FoodToday }) {
+  const meal = food.nextMeal;
   const fuelSteps = food.longRun?.steps.filter((step) => step.text !== food.dinnerNote) ?? [];
   return (
-    <section aria-labelledby="zen-dinner">
+    <section aria-labelledby="zen-meal">
       <Label>
-        <span id="zen-dinner">Vanavond</span>
+        <span id="zen-meal">{meal.isDinner ? 'Vanavond' : `Eerstvolgend · ${meal.moment}`}</span>
       </Label>
       <p className="mt-2 font-serif text-xl leading-snug text-ink sm:text-2xl">
-        {food.dinner.name} <span className="text-muted">· {(food.dinnerNote ?? food.dinner.detail).toLowerCase()}</span>
+        {meal.name} <span className="text-muted">· {meal.detail.toLowerCase()}</span>
       </p>
       {food.longRun ? (
         <p className="mt-2 text-[15px] leading-snug text-muted">

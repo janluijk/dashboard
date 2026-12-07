@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { DINNER_PORTION, DINNERS, LONG_RUN_FUEL, NUTRITION_BASIS, NUTRITION_CHECKS, SLEEP, STANDARD_DAY } from '@/lib/trainingsplan/nutrition';
+import { DINNER_MOMENT, DINNER_PORTION, DINNERS, LONG_RUN_FUEL, NUTRITION_BASIS, NUTRITION_CHECKS, SLEEP, STANDARD_DAY } from '@/lib/trainingsplan/nutrition';
 import type { Weekday } from '@/lib/trainingsplan/plan';
 import { DINNER_BY_WEEKDAY } from '@/lib/trainingsplan/today';
 import { Disclosure } from './Disclosure';
@@ -19,15 +19,19 @@ function splitLine(line: string): { label: string; text: string } {
   return separator > 0 ? { label: line.slice(0, separator).trim(), text: line.slice(separator + 1).trim() } : { label: '', text: line };
 }
 
-function MealList({ tonight }: { tonight: string }) {
+function MealList({ tonight, nextMoment }: { tonight: string; nextMoment: string }) {
   return (
-    <ol className="hud-timeline mt-4 grid">
+    <ol className="hud-timeline mt-8 grid">
       {STANDARD_DAY.map((meal) => {
-        const isDinner = meal.moment === 'Na de training';
+        const isDinner = meal.moment === DINNER_MOMENT;
+        const isNext = meal.moment === nextMoment;
         return (
           <li key={meal.moment} className={`border-b border-rule py-3 ${isTrainingMoment(meal.moment) ? 'is-training' : ''}`}>
             <div className="grid gap-x-4 gap-y-1 @xl:grid-cols-[9rem_minmax(0,1fr)_6.5rem]">
-              <span className={`hud-label pt-1 ${isTrainingMoment(meal.moment) ? 'text-accent' : 'text-ink'}`}>{meal.moment}</span>
+              <span className={`hud-label pt-1 ${isNext || isTrainingMoment(meal.moment) ? 'text-accent' : 'text-ink'}`}>
+                {isNext ? '▸ ' : ''}
+                {meal.moment}
+              </span>
               <span className="text-[15px] leading-snug text-ink">
                 {meal.food}
                 {isDinner ? <span className="data mt-0.5 block text-[11px] text-accent">vanavond: {tonight}</span> : null}
@@ -58,7 +62,7 @@ function FuelRow({ label, total, unit, parts, offset }: { label: string; total: 
   );
 }
 
-function DayPanel({ tonight }: { tonight: string }) {
+function DayPanel({ tonight, nextMoment }: { tonight: string; nextMoment: string }) {
   const kcal = STANDARD_DAY.map((meal) => ({ moment: meal.moment, value: meal.kcal, isTraining: isTrainingMoment(meal.moment) }));
   const protein = STANDARD_DAY.map((meal) => ({ moment: meal.moment, value: meal.proteinGrams ?? 0, isTraining: isTrainingMoment(meal.moment) }));
   return (
@@ -92,9 +96,7 @@ function DayPanel({ tonight }: { tonight: string }) {
           </span>
         ))}
       </p>
-      <Disclosure label="Per moment" className="mt-8">
-        <MealList tonight={tonight} />
-      </Disclosure>
+      <MealList tonight={tonight} nextMoment={nextMoment} />
     </div>
   );
 }
@@ -160,11 +162,11 @@ function Checks() {
   );
 }
 
-export function NutritionContent({ tonight }: { tonight: string }) {
+export function NutritionContent({ tonight, nextMoment }: { tonight: string; nextMoment: string }) {
   return (
     <div className="@container grid gap-6 sm:gap-8">
       <Reveal>
-        <DayPanel tonight={tonight} />
+        <DayPanel tonight={tonight} nextMoment={nextMoment} />
       </Reveal>
       <Reveal>
         <DinnerStrip tonight={tonight} />

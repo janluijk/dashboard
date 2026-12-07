@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { formatKm, formatPace } from '@/lib/stafkaart/card-data';
 import type { FoodToday, TodayStat, TodayView, WorkoutView } from '@/lib/trainingsplan/today';
+import { DINNER_MOMENT } from '@/lib/trainingsplan/nutrition';
 import { Reveal } from './Reveal';
 import { Sparkline } from './Sparkline';
 
@@ -186,11 +187,15 @@ function FoodPanel({ food }: { food: FoodToday }) {
       </div>
       <ol className="mt-3 grid gap-px">
         {food.meals.map((meal) => {
-          const isDinner = meal.moment === 'Na de training';
+          const isDinner = meal.moment === DINNER_MOMENT;
+          const isNext = meal.moment === food.nextMeal.moment;
           return (
             <li key={meal.moment} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 border-b border-rule py-1.5">
               <span className="min-w-0">
-                <span className="hud-label me-2 text-ink">{meal.moment}</span>
+                <span className={`hud-label me-2 ${isNext ? 'text-accent' : 'text-ink'}`}>
+                  {isNext ? '▸ ' : ''}
+                  {meal.moment}
+                </span>
                 <span className="block truncate text-[13px] leading-snug text-muted" title={meal.food}>
                   {isDinner ? (
                     <>
