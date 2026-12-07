@@ -17,10 +17,7 @@ function shifted(angles: number[], isOpposite: boolean): number[] {
   return isOpposite ? [...angles.slice(HALF), ...angles.slice(0, HALF)] : angles;
 }
 
-function Swing({ angles, isAnimated, children }: { angles: number[]; isAnimated: boolean; children: ReactNode }) {
-  if (!isAnimated) {
-    return <g transform={`rotate(${angles[1]})`}>{children}</g>;
-  }
+function Swing({ angles, children }: { angles: number[]; children: ReactNode }) {
   const loop = [...angles, angles[0]];
   return (
     <g>
@@ -39,13 +36,13 @@ function Swing({ angles, isAnimated, children }: { angles: number[]; isAnimated:
   );
 }
 
-function Leg({ isFar, isAnimated }: { isFar: boolean; isAnimated: boolean }) {
+function Leg({ isFar }: { isFar: boolean }) {
   return (
     <g opacity={isFar ? 0.4 : 1}>
-      <Swing angles={shifted(THIGH, isFar)} isAnimated={isAnimated}>
+      <Swing angles={shifted(THIGH, isFar)}>
         <line x1={0} y1={0} x2={0} y2={THIGH_LENGTH} />
         <g transform={`translate(0 ${THIGH_LENGTH})`}>
-          <Swing angles={shifted(KNEE, isFar)} isAnimated={isAnimated}>
+          <Swing angles={shifted(KNEE, isFar)}>
             <line x1={0} y1={0} x2={0} y2={SHIN_LENGTH} />
             <line x1={0} y1={SHIN_LENGTH} x2={5} y2={SHIN_LENGTH + 1} />
           </Swing>
@@ -55,13 +52,13 @@ function Leg({ isFar, isAnimated }: { isFar: boolean; isAnimated: boolean }) {
   );
 }
 
-function Arm({ isFar, isAnimated }: { isFar: boolean; isAnimated: boolean }) {
+function Arm({ isFar }: { isFar: boolean }) {
   return (
     <g transform={`translate(${SHOULDER.x} ${SHOULDER.y})`} opacity={isFar ? 0.4 : 1}>
-      <Swing angles={shifted(ARM, isFar)} isAnimated={isAnimated}>
+      <Swing angles={shifted(ARM, isFar)}>
         <line x1={0} y1={0} x2={0} y2={UPPER_ARM_LENGTH} />
         <g transform={`translate(0 ${UPPER_ARM_LENGTH})`}>
-          <Swing angles={shifted(ELBOW, isFar)} isAnimated={isAnimated}>
+          <Swing angles={shifted(ELBOW, isFar)}>
             <line x1={0} y1={0} x2={0} y2={FOREARM_LENGTH} />
           </Swing>
         </g>
@@ -70,16 +67,16 @@ function Arm({ isFar, isAnimated }: { isFar: boolean; isAnimated: boolean }) {
   );
 }
 
-function Figure({ isAnimated }: { isAnimated: boolean }) {
+function Figure() {
   return (
     <g stroke="currentColor" strokeWidth={4} strokeLinecap="round" fill="none">
-      {isAnimated ? <animateTransform attributeName="transform" type="translate" dur={`${STRIDE_SECONDS}s`} repeatCount="indefinite" values="0 0;0 -2.5;0 0;0 -2.5;0 0" calcMode="spline" keyTimes="0;0.25;0.5;0.75;1" keySplines="0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1" /> : null}
-      <Arm isFar isAnimated={isAnimated} />
-      <Leg isFar isAnimated={isAnimated} />
+      <animateTransform attributeName="transform" type="translate" dur={`${STRIDE_SECONDS}s`} repeatCount="indefinite" values="0 0;0 -2.5;0 0;0 -2.5;0 0" calcMode="spline" keyTimes="0;0.25;0.5;0.75;1" keySplines="0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1" />
+      <Arm isFar />
+      <Leg isFar />
       <line x1={0} y1={0} x2={SHOULDER.x} y2={SHOULDER.y} strokeWidth={5} />
       <circle cx={8.5} cy={-31.5} r={5.5} fill="currentColor" stroke="none" />
-      <Leg isFar={false} isAnimated={isAnimated} />
-      <Arm isFar={false} isAnimated={isAnimated} />
+      <Leg isFar={false} />
+      <Arm isFar={false} />
     </g>
   );
 }
@@ -92,11 +89,8 @@ export function Runner({ className = '' }: { className?: string }) {
         <span />
         <span />
       </span>
-      <svg viewBox="-34 -40 68 76" className="hud-runner-moving">
-        <Figure isAnimated />
-      </svg>
-      <svg viewBox="-34 -40 68 76" className="hud-runner-still">
-        <Figure isAnimated={false} />
+      <svg viewBox="-34 -40 68 76">
+        <Figure />
       </svg>
     </span>
   );
