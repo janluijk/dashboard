@@ -124,9 +124,10 @@ const ROWS: WeekRow[] = [
     ['do', 'Groep, 6 km in blokken op 4:00, hr ≤ 160'],
     ['za', '32 km met 6-8-6 km: 6 en 8 met de groep, laatste 6 op 4:00, gels oefenen'],
   ]],
-  [13, '2027-03-01', 130, false, [
+  [13, '2027-03-01', 135, false, [
     ['di', '2×5 km op 3:55, pauze 2 min'],
     ['do', 'Groep, 6 km in blokken op 4:00, hr ≤ 160'],
+    ['vr', '15 km rustig'],
     ['za', '30 km met 2×4 km met de groep (4:15–4:20), laatste 8 km op 4:00, gels zoals op de marathon'],
   ]],
   [14, '2027-03-08', 100, false, [
@@ -151,7 +152,7 @@ export const DOUBLES: Record<number, Partial<Record<Weekday, number>>> = {
   8: { zo: 6 },
   11: { wo: 3, zo: 7 },
   12: { wo: 7, zo: 8 },
-  13: { wo: 7, zo: 8 },
+  13: { wo: 8, zo: 10 },
 };
 
 export const PLAN: PlanWeek[] = ROWS.map(([number, start, km, isApproximate, sessions]) => ({

@@ -62,5 +62,3 @@ export const SLEEP: string[] = [
   'Geen alcohol op de avond voor dinsdag, donderdag of zaterdag.',
   'Koele, donkere slaapkamer.',
 ];
-
-export const RECOVERY_SIGNAL = 'HRV en rust-HR zeggen weinig. Kijk naar het vaste 13 km-rondje: trager bij dezelfde hartslag of zware benen twee dagen achter elkaar betekent dat de volgende kwaliteitssessie rustig wordt.';

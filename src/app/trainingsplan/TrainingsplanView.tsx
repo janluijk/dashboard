@@ -4,7 +4,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { formatKm, formatPace } from '@/lib/stafkaart/card-data';
 import { fetchActivities, fetchWellness, isIntervalsConfigured, type IcuActivity, type IcuWellness } from '@/lib/trainingsplan/intervals';
 import { BLOCK_START, LTHR, PACES_SOURCE, PLAN, STRENGTH_DAYS, STRENGTH_ROUTINE, STRENGTH_TARGET, WEEK_TEMPLATE } from '@/lib/trainingsplan/plan';
-import { NUTRITION_BASIS, RECOVERY_SIGNAL } from '@/lib/trainingsplan/nutrition';
+import { NUTRITION_BASIS } from '@/lib/trainingsplan/nutrition';
 import { addDays, blockEnd, groupByWeek, isRun, marathon, todayInAmsterdam } from '@/lib/trainingsplan/summary';
 import {
   buildLoopIndex,
@@ -720,9 +720,6 @@ async function FullView({ today, activities, wellness, share }: Source) {
 
           <Chapter id="slaap" figure={loop.latestSecondsPerKm === null ? '–' : formatPace(loop.latestSecondsPerKm)} figureLabel={<>/km rondje bij hr {LOOP_REFERENCE_HR} <Estimate /></>}>
             <Reveal>
-              <p className="hud-statement">{RECOVERY_SIGNAL}</p>
-            </Reveal>
-            <Reveal className="mt-14 sm:mt-20">
               <LoopPanel index={loop} />
             </Reveal>
             <div className="mt-6 sm:mt-8">
