@@ -1915,7 +1915,7 @@
 @layer components.hud {
   .hud-journey-stage {
     position: relative;
-    block-size: 8.5rem;
+    block-size: 10rem;
   }
 
   .hud-journey-track {
@@ -1957,6 +1957,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+    z-index: 1;
     inline-size: 12px;
     padding-block-start: 1.25rem;
     transform: translateX(-50%);
@@ -2029,8 +2030,9 @@
 
   .hud-runner {
     position: absolute;
+    z-index: 2;
     display: block;
-    inline-size: 3.5rem;
+    inline-size: 4.75rem;
     aspect-ratio: 68 / 76;
     color: var(--accent);
   }
@@ -2039,6 +2041,18 @@
     inset-inline-start: var(--progress);
     inset-block-end: 2.2rem;
     transform: translateX(-50%);
+  }
+
+  .hud-journey-runner::after {
+    content: '';
+    position: absolute;
+    inset-inline-start: 50%;
+    inset-block-end: -4px;
+    inline-size: 60%;
+    block-size: 6px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(252, 76, 2, 0.45), transparent);
+    transform: translateX(-45%);
   }
 
   .hud-journey.is-loud .hud-runner svg {
