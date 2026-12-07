@@ -27,7 +27,7 @@ export type Pace = {
 };
 
 export const BLOCK_START = '2026-12-07';
-export const BLOCK_WEEKS = 12;
+export const BLOCK_WEEKS = 15;
 export const LTHR = 170;
 export const STRENGTH_TARGET = 2;
 
@@ -124,6 +124,26 @@ const ROWS: WeekRow[] = [
     ['do', 'Groep, 6 km in blokken op 4:00, hr ≤ 160'],
     ['za', '32 km met 6-8-6 km: 6 en 8 met de groep, laatste 6 op 4:00, gels oefenen'],
   ]],
+  [13, '2027-03-01', 130, false, [
+    ['di', '2×5 km op 3:55, pauze 2 min'],
+    ['do', 'Groep, 6 km in blokken op 4:00, hr ≤ 160'],
+    ['za', '30 km met 2×4 km met de groep (4:15–4:20), laatste 8 km op 4:00, gels zoals op de marathon'],
+  ]],
+  [14, '2027-03-08', 100, false, [
+    ['di', '3×3 km op 3:55, pauze 90 s'],
+    ['do', 'Groep, 6 km in blokken op 4:00, hr ≤ 160'],
+    ['vr', '10 km rustig'],
+    ['za', '22 km met 8 km op 4:00, gels zoals op de marathon'],
+  ]],
+  [15, '2027-03-15', 88, false, [
+    ['ma', '10 km rustig + 4×20 s versnellingen'],
+    ['di', '6×1 km op 3:55, pauze 1 min'],
+    ['wo', '10 km rustig'],
+    ['do', '8 km met 3 km op 4:00'],
+    ['vr', '6 km rustig + 4×20 s versnellingen, extra koolhydraten'],
+    ['za', 'Marathon, 2:48 (3:59/km)', true],
+    ['zo', 'Rust'],
+  ]],
 ];
 
 export const DOUBLES: Record<number, Partial<Record<Weekday, number>>> = {
@@ -131,6 +151,7 @@ export const DOUBLES: Record<number, Partial<Record<Weekday, number>>> = {
   8: { zo: 6 },
   11: { wo: 3, zo: 7 },
   12: { wo: 7, zo: 8 },
+  13: { wo: 7, zo: 8 },
 };
 
 export const PLAN: PlanWeek[] = ROWS.map(([number, start, km, isApproximate, sessions]) => ({
@@ -141,7 +162,7 @@ export const PLAN: PlanWeek[] = ROWS.map(([number, start, km, isApproximate, ses
   sessions: sessions.map(([day, text, isRace]) => ({ day, text, isRace })),
 }));
 
-export const OUTLOOK = 'Daarna: wk 12 en wk van 1 mrt de twee piekweken (130 en 130–140 km) (za 6 mrt 2×4 km MP met de groep), vanaf 8 mrt taperen naar de marathon op 20 mrt.';
+export const STRENGTH_LAST_DATE = '2027-03-08';
 
 export const STRENGTH_DAYS = 'za of zo (na de lange duurloop) en ma, sportschool';
 

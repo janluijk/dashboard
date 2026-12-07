@@ -22,20 +22,6 @@ function heatOpacity(km: number | null): number {
   return 0.16 + share * 0.8;
 }
 
-function plannedOf(week: VolumeWeek): number | null {
-  if (week.plannedKm !== null) {
-    return week.plannedKm;
-  }
-  return week.rangeKm ? (week.rangeKm[0] + week.rangeKm[1]) / 2 : null;
-}
-
-function plannedText(week: VolumeWeek): string {
-  if (week.plannedKm !== null) {
-    return String(week.plannedKm);
-  }
-  return week.rangeKm ? `${week.rangeKm[0]}–${week.rangeKm[1]}` : '';
-}
-
 function daysAway(today: string, start: string, dayIndex: number): number {
   return Math.round((Date.parse(`${start}T00:00:00Z`) + dayIndex * DAY_MS - Date.parse(`${today}T00:00:00Z`)) / DAY_MS);
 }
@@ -56,10 +42,7 @@ export function BlockTimeline({ weeks, focusStart, today, sessions }: Props) {
 
   const rowsFor = (week: VolumeWeek): TooltipRow[] => {
     const rows: TooltipRow[] = [];
-    const planned = plannedText(week);
-    if (planned) {
-      rows.push({ key: 'plan', value: `${week.isApproximate && week.plannedKm !== null ? '~' : ''}${planned} km`, label: week.kind === 'outlook' ? 'vooruitblik' : 'plan', swatch: 'var(--accent)' });
-    }
+    rows.push({ key: 'plan', value: `${week.isApproximate ? '~' : ''}${week.plannedKm} km`, label: 'plan', swatch: 'var(--accent)' });
     if (week.actualKm !== null) {
       rows.push({ key: 'run', value: `${formatDecimal(week.actualKm, 1)} km`, label: week.isCurrent ? 'gelopen, loopt nog' : 'gelopen', swatch: 'var(--ink)' });
     }
@@ -74,20 +57,19 @@ export function BlockTimeline({ weeks, focusStart, today, sessions }: Props) {
       <div ref={ref}>
         <ol className="hud-weekbars" aria-label="Blok per week">
           {weeks.map((week, index) => {
-            const planned = plannedOf(week);
-            const label = plannedText(week);
-            const share = planned === null ? 0 : Math.min(1, planned / LIST_SCALE_KM);
+            const planned = week.plannedKm;
+            const share = Math.min(1, planned / LIST_SCALE_KM);
             const actualShare = week.actualKm === null ? 0 : Math.min(1, week.actualKm / LIST_SCALE_KM);
             const isFocus = week.start === focusStart;
             return (
               <li key={week.start} className={`hud-weekbar ${isFocus ? 'is-focus' : ''}`}>
-                <span className={`data text-[12px] ${isFocus ? 'text-accent' : week.kind === 'plan' ? 'text-ink' : 'text-muted'}`}>{week.tag}</span>
+                <span className={`data text-[12px] ${isFocus ? 'text-accent' : 'text-ink'}`}>{week.tag}</span>
                 <span className="data text-[10px] text-muted">{week.label}</span>
                 <span className="hud-weekbar-track">
-                  {planned === null ? null : <span className="hud-weekbar-fill hud-grow-x" style={{ width: `${share * 100}%`, opacity: heatOpacity(planned) + 0.04, '--i': index } as CSSProperties} />}
+                  <span className="hud-weekbar-fill hud-grow-x" style={{ width: `${share * 100}%`, opacity: heatOpacity(planned) + 0.04, '--i': index } as CSSProperties} />
                   {actualShare > 0 ? <span className="hud-weekbar-actual" style={{ width: `${actualShare * 100}%` }} /> : null}
                 </span>
-                <span className="data text-right text-[12px] text-ink">{label || <span className="text-muted">taper</span>}</span>
+                <span className="data text-right text-[12px] text-ink">{planned}</span>
                 {week.races.map((race) => {
                   const days = daysAway(today, week.start, race.dayIndex);
                   return (
@@ -127,14 +109,14 @@ export function BlockTimeline({ weeks, focusStart, today, sessions }: Props) {
         })}
 
         {weeks.map((week, index) => {
-          const planned = plannedOf(week);
+          const planned = week.plannedKm;
           const opacity = heatOpacity(planned);
           const x = index * band + GAP / 2;
           const cellWidth = band - GAP;
           const isFocus = week.start === focusStart;
           const isDark = opacity > 0.55;
           const actualShare = week.actualKm !== null && planned ? Math.min(1, week.actualKm / planned) : 0;
-          const label = plannedText(week);
+          const label = String(planned);
           return (
             <g key={week.start}>
               <rect
@@ -161,10 +143,10 @@ export function BlockTimeline({ weeks, focusStart, today, sessions }: Props) {
                 className="data hud-fade"
                 style={{ '--d': 200 + index * 50 } as CSSProperties}
               >
-                {label || (isNarrow ? '' : 'taper')}
+                {label}
               </text>
-              <text x={x + cellWidth / 2} y={stripBase + 18} textAnchor="middle" fill={isFocus ? 'var(--accent)' : week.kind === 'plan' ? 'var(--ink)' : 'var(--muted)'} fontSize={isNarrow ? 9 : 11} className="data">
-                {isNarrow && week.kind === 'outlook' ? week.tag.slice(0, 1) : week.tag}
+              <text x={x + cellWidth / 2} y={stripBase + 18} textAnchor="middle" fill={isFocus ? 'var(--accent)' : 'var(--ink)'} fontSize={isNarrow ? 9 : 11} className="data">
+                {week.tag}
               </text>
               {!isNarrow || index % 4 === 0 ? (
                 <text x={x + cellWidth / 2} y={stripBase + 34} textAnchor="middle" fill="var(--muted)" fontSize={isNarrow ? 8 : 9} className="data">
@@ -179,7 +161,7 @@ export function BlockTimeline({ weeks, focusStart, today, sessions }: Props) {
                 fill="transparent"
                 className="hud-hit"
                 tabIndex={0}
-                aria-label={`${week.kind === 'plan' ? `Week ${week.tag}` : week.tag}, ${week.label}${label ? `, ${label} km` : ''}`}
+                aria-label={`Week ${week.tag}, ${week.label}, ${label} km`}
                 onPointerEnter={() => setHovered(index)}
                 onPointerLeave={() => setHovered(null)}
                 onFocus={() => setHovered(index)}
@@ -194,7 +176,7 @@ export function BlockTimeline({ weeks, focusStart, today, sessions }: Props) {
           x={(hovered + 0.5) * band}
           y={stripBase + 8}
           containerWidth={width}
-          title={`${hoveredWeek.kind === 'plan' ? `Week ${hoveredWeek.tag}` : hoveredWeek.tag} · ${hoveredWeek.label}`}
+          title={`Week ${hoveredWeek.tag} · ${hoveredWeek.label}`}
           rows={rowsFor(hoveredWeek)}
           footer={
             (sessions[hoveredWeek.start] ?? []).length > 0 ? (

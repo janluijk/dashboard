@@ -1,6 +1,6 @@
 import type { IcuActivity, IcuWellness } from './intervals';
 import { DINNER_MOMENT, DINNERS, LONG_RUN_FUEL, STANDARD_DAY, type Dinner } from './nutrition';
-import { BLOCK_START, DOUBLES, PACES, PLAN, STRENGTH_TARGET, WEEK_TEMPLATE, type Pace, type Weekday } from './plan';
+import { BLOCK_START, DOUBLES, PACES, PLAN, STRENGTH_LAST_DATE, STRENGTH_TARGET, WEEK_TEMPLATE, type Pace, type Weekday } from './plan';
 import { addDays, daysBetween, isRun, minuteInAmsterdam, mondayOf } from './summary';
 import { formatDate } from './view';
 
@@ -129,8 +129,9 @@ function doubleFor(weekday: Weekday, weekNumber: number | null): string | null {
   return hasDouble ? `Double + ${extraKm} km` : null;
 }
 
-function strengthFor(weekday: Weekday, isRace: boolean): string | null {
-  if (isRace) {
+function strengthFor(weekday: Weekday, isRace: boolean, date: string | null): string | null {
+  const isAfterLastSession = date !== null && date > STRENGTH_LAST_DATE;
+  if (isRace || isAfterLastSession) {
     return null;
   }
   if (weekday === 'ma') {
@@ -144,7 +145,7 @@ export type StrengthSlot = { weekday: Weekday; kind: 'fixed' | 'either' | null }
 
 export function strengthSlots(): StrengthSlot[] {
   return WEEKDAYS.map((weekday) => {
-    const hasStrength = strengthFor(weekday, false) !== null;
+    const hasStrength = strengthFor(weekday, false, null) !== null;
     const isWeekend = weekday === 'za' || weekday === 'zo';
     return { weekday, kind: hasStrength ? (isWeekend ? 'either' : 'fixed') : null };
   });
@@ -216,7 +217,7 @@ export function planFor(date: string): DayPlan {
     isRace,
     isLongRun: isLongRunText(session.text),
     double: doubleFor(weekday, weekNumber),
-    strength: strengthFor(weekday, isRace),
+    strength: strengthFor(weekday, isRace, date),
     paces: pacesFor(weekday, session.text, isRace),
     plannedKm: plannedDistance(session.text),
   };

@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import type { StrengthSlot } from '@/lib/trainingsplan/today';
 
-export type StrengthWeek = { start: string; tag: string; label: string; count: number | null; isCurrent: boolean; isBlock: boolean };
+export type StrengthWeek = { start: string; tag: string; label: string; count: number | null; isCurrent: boolean };
 
 const SIZE = 52;
 const RADIUS = 20;
@@ -42,7 +42,7 @@ function Ring({ week, target, index }: { week: StrengthWeek; target: number; ind
           {isFuture ? '·' : count}
         </text>
       </svg>
-      <span className={`data text-[10px] ${week.isCurrent ? 'text-accent' : week.isBlock ? 'text-ink' : 'text-muted'}`}>{week.tag}</span>
+      <span className={`data text-[10px] ${week.isCurrent ? 'text-accent' : 'text-ink'}`}>{week.tag}</span>
     </li>
   );
 }

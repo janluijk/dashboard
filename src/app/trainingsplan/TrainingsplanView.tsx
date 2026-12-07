@@ -3,7 +3,7 @@ import Link from 'next/link';
 import type { CSSProperties, ReactNode } from 'react';
 import { formatKm, formatPace } from '@/lib/stafkaart/card-data';
 import { fetchActivities, fetchWellness, isIntervalsConfigured, type IcuActivity, type IcuWellness } from '@/lib/trainingsplan/intervals';
-import { BLOCK_START, LTHR, OUTLOOK, PACES_SOURCE, PLAN, STRENGTH_DAYS, STRENGTH_ROUTINE, STRENGTH_TARGET, WEEK_TEMPLATE } from '@/lib/trainingsplan/plan';
+import { BLOCK_START, LTHR, PACES_SOURCE, PLAN, STRENGTH_DAYS, STRENGTH_ROUTINE, STRENGTH_TARGET, WEEK_TEMPLATE } from '@/lib/trainingsplan/plan';
 import { NUTRITION_BASIS, RECOVERY_SIGNAL } from '@/lib/trainingsplan/nutrition';
 import { addDays, blockEnd, groupByWeek, isRun, marathon, todayInAmsterdam } from '@/lib/trainingsplan/summary';
 import {
@@ -226,9 +226,9 @@ function VolumeTable({ weeks }: { weeks: VolumeWeek[] }) {
         <tbody>
           {weeks.map((week) => (
             <tr key={week.start}>
-              <td className={week.kind === 'plan' ? 'text-accent' : 'text-muted'}>{week.tag}</td>
+              <td className="text-accent">{week.tag}</td>
               <td className="whitespace-nowrap">{week.label}</td>
-              <td>{week.plannedKm !== null ? `${week.isApproximate ? '~' : ''}${week.plannedKm}` : week.rangeKm ? `${week.rangeKm[0]}–${week.rangeKm[1]}` : '–'}</td>
+              <td>{`${week.isApproximate ? '~' : ''}${week.plannedKm}`}</td>
               <td>{week.actualKm === null ? '–' : formatKm(week.actualKm)}</td>
               <td>{week.actualKm === null ? '–' : week.runCount}</td>
               <td>{week.actualKm === null ? '–' : formatKm(week.longestKm)}</td>
@@ -243,17 +243,18 @@ function VolumeTable({ weeks }: { weeks: VolumeWeek[] }) {
 
 type VolumeStep = { label: string; value: string; unit: string; note: string };
 
-function volumeSteps(weeks: VolumeWeek[], marathonLabel: string): VolumeStep[] {
-  const planned = PLAN.map((week) => week.km);
-  const peak = weeks.find((week) => week.rangeKm !== null)?.rangeKm ?? null;
+function volumeSteps(marathonLabel: string): VolumeStep[] {
+  const peak = PLAN.reduce((best, week) => (week.km > best.km ? week : best), PLAN[0]);
+  const last = PLAN[PLAN.length - 1];
   return [
-    { label: 'Blok', value: `${planned[0]}→${Math.max(...planned)}`, unit: 'km', note: `${PLAN.length} weken plan` },
-    { label: 'Piek', value: peak ? `${peak[0]}–${peak[1]}` : '–', unit: 'km', note: `taper naar ${marathonLabel}` },
+    { label: 'Start', value: String(PLAN[0].km), unit: 'km', note: 'week 1' },
+    { label: 'Piek', value: String(peak.km), unit: 'km', note: `week ${peak.number}` },
+    { label: 'Taper', value: String(last.km), unit: 'km', note: `marathon ${marathonLabel}` },
   ];
 }
 
 function VolumeStory({ weeks, todayDayIndex, marathonLabel }: { weeks: VolumeWeek[]; todayDayIndex: number; marathonLabel: string }) {
-  const steps = volumeSteps(weeks, marathonLabel);
+  const steps = volumeSteps(marathonLabel);
   return (
     <>
       <div className="hud-pin">
@@ -278,9 +279,6 @@ function VolumeStory({ weeks, todayDayIndex, marathonLabel }: { weeks: VolumeWee
                 <span className="flex items-center gap-2">
                   <span className="text-accent">◆</span> wedstrijd
                 </span>
-                <InfoTip label="Vooruitblik" align="end">
-                  {OUTLOOK}
-                </InfoTip>
               </div>
             </div>
             <div className="mt-8">
@@ -503,16 +501,13 @@ function LoopPanel({ index }: { index: LoopIndex }) {
 }
 
 function strengthWeeks(weeks: VolumeWeek[]): StrengthWeek[] {
-  return weeks
-    .filter((week) => week.kind !== 'outlook')
-    .map((week) => ({
-      start: week.start,
-      tag: week.tag,
-      label: `Week ${week.tag} · ${week.label}`,
-      count: week.actualKm === null ? null : week.strengthCount,
-      isCurrent: week.isCurrent,
-      isBlock: week.kind === 'plan',
-    }));
+  return weeks.map((week) => ({
+    start: week.start,
+    tag: week.tag,
+    label: `Week ${week.tag} · ${week.label}`,
+    count: week.actualKm === null ? null : week.strengthCount,
+    isCurrent: week.isCurrent,
+  }));
 }
 
 function TemplateTable() {

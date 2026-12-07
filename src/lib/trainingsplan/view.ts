@@ -1,6 +1,5 @@
 import { formatKm, formatPace } from '@/lib/stafkaart/card-data';
 import { fetchIntervals, type IcuActivity, type IcuWellness } from './intervals';
-import { OUTLOOK_WEEKS } from './outlook';
 import { BLOCK_START, BLOCK_WEEKS, LTHR, PACES, PLAN, RACES, WEEK_TEMPLATE, type PlannedSession, type Race } from './plan';
 import {
   addDays,
@@ -59,11 +58,9 @@ export type VolumeRace = { name: string; short: string; dateLabel: string; dayIn
 export type VolumeWeek = {
   start: string;
   label: string;
-  kind: 'plan' | 'outlook';
   tag: string;
-  plannedKm: number | null;
+  plannedKm: number;
   isApproximate: boolean;
-  rangeKm: [number, number] | null;
   actualKm: number | null;
   runCount: number;
   longestKm: number;
@@ -257,28 +254,13 @@ export function buildVolume(weeks: Map<string, WeekActual>, today: string): Volu
       label: formatDate(start, { day: 'numeric', month: 'short' }),
     };
   };
-  const planned: VolumeWeek[] = PLAN.map((week) => ({
+  return PLAN.map((week) => ({
     start: week.start,
-    kind: 'plan',
     tag: String(week.number),
     plannedKm: week.km,
     isApproximate: !!week.isApproximate,
-    rangeKm: null,
     ...actualFor(week.start),
   }));
-  const outlook: VolumeWeek[] = OUTLOOK_WEEKS.map((week) => {
-    const hasRange = week.kmLow !== null && week.kmHigh !== null;
-    return {
-      start: week.start,
-      kind: 'outlook',
-      tag: week.label,
-      plannedKm: null,
-      isApproximate: true,
-      rangeKm: hasRange ? [week.kmLow ?? 0, week.kmHigh ?? 0] : null,
-      ...actualFor(week.start),
-    };
-  });
-  return [...planned, ...outlook];
 }
 
 export async function buildKeySessions(activities: IcuActivity[], today: string, windowDays = KEY_SESSION_DAYS): Promise<KeySessionView[]> {
@@ -440,7 +422,7 @@ export function buildJourney(weeks: Map<string, WeekActual>, today: string): Jou
   const hasStarted = today >= BLOCK_START;
   const pctOf = (date: string) => (Math.min(totalDays, Math.max(0, daysBetween(BLOCK_START, date))) / totalDays) * 100;
   const currentStart = mondayOf(today);
-  const starts = [...PLAN.map((week) => ({ start: week.start, tag: String(week.number) })), ...OUTLOOK_WEEKS.map((week) => ({ start: week.start, tag: week.label.slice(0, 1) }))];
+  const starts = PLAN.map((week) => ({ start: week.start, tag: String(week.number) }));
   return {
     progressPct: hasStarted ? Math.min(100, ((elapsed + 0.5) / totalDays) * 100) : 0,
     day: hasStarted ? elapsed + 1 : 0,
