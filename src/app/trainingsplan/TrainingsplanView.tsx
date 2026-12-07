@@ -687,7 +687,7 @@ async function FullView({ today, activities, wellness, share }: Source) {
 
           <Chapter
             id="volume"
-            kicker={`${PLAN.length} weken blok, dan de piek`}
+            kicker={`${PLAN.length} weken tot de marathon`}
             figure={<CountUp value={journey.blockKm} />}
             figureLabel="km gelopen in het blok"
           >
