@@ -27,14 +27,18 @@ export function waterAt(minute: number): WaterNow | null {
   };
 }
 
-type Attention = { text: string; fromMinute: number; untilMinute: number };
+type Attention = { text: string; textOnTrainingDay?: string; fromMinute: number; untilMinute: number };
 
 const ATTENTION: Attention[] = [
   { text: 'Geen cafeïne na 14:00', fromMinute: 12 * 60, untilMinute: 15 * 60 },
-  { text: 'Niks eten na 20:00', fromMinute: 19 * 60, untilMinute: 20 * 60 + 30 },
+  { text: 'Niks eten na 20:00', textOnTrainingDay: 'Na 20:00 alleen de kwark na de training', fromMinute: 19 * 60, untilMinute: 20 * 60 + 30 },
   { text: 'Stoppen om 22:00', fromMinute: 21 * 60, untilMinute: 24 * 60 },
 ];
 
-export function attentionAt(minute: number): string | null {
-  return ATTENTION.find((item) => minute >= item.fromMinute && minute < item.untilMinute)?.text ?? null;
+export function attentionAt(minute: number, hasAfterTrainingMeal: boolean): string | null {
+  const item = ATTENTION.find((candidate) => minute >= candidate.fromMinute && minute < candidate.untilMinute);
+  if (!item) {
+    return null;
+  }
+  return hasAfterTrainingMeal && item.textOnTrainingDay ? item.textOnTrainingDay : item.text;
 }

@@ -9,7 +9,7 @@ export default async function Hub() {
   return (
     <main className="min-h-screen">
       {isAuthed && <TodayZen />}
-      <div className="mx-auto max-w-2xl px-5 py-14 sm:px-10">
+      <div className={`mx-auto px-6 pb-14 sm:px-10 ${isAuthed ? 'max-w-[45rem] pt-6' : 'max-w-2xl pt-14'}`}>
         {isAuthed ? (
           <p className="tracked text-xs text-muted">Projecten</p>
         ) : (

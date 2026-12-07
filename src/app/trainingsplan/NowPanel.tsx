@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { clockLabel, minuteInAmsterdam } from '@/lib/trainingsplan/clock';
-import { upcomingMeal } from '@/lib/trainingsplan/nutrition';
+import { AFTER_TRAINING_MOMENT, upcomingMeal } from '@/lib/trainingsplan/nutrition';
 import { attentionAt, waterAt, WATER } from '@/lib/trainingsplan/reminders';
 import type { TodayMeal } from '@/lib/trainingsplan/today';
 
@@ -35,7 +35,8 @@ export function NowPanel({ meals, fuelNote, initialMinute }: { meals: TodayMeal[
   const minute = useMinute(initialMinute);
   const meal = upcomingMeal(meals, minute);
   const water = waterAt(minute);
-  const timedAttention = attentionAt(minute);
+  const hasAfterTrainingMeal = meals.some((candidate) => candidate.moment === AFTER_TRAINING_MOMENT);
+  const timedAttention = attentionAt(minute, hasAfterTrainingMeal);
   const attention = timedAttention ?? (fuelNote && minute < 12 * 60 ? fuelNote : null);
   return (
     <section aria-labelledby="zen-now">
