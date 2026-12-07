@@ -1,0 +1,46 @@
+@layer components.zen {
+  html:has(.zen) {
+    scrollbar-gutter: stable;
+    scrollbar-color: #3a3a3a var(--paper);
+  }
+
+  .zen {
+    background: var(--paper);
+
+    & :is(h1, p) {
+      text-wrap: pretty;
+    }
+  }
+
+  .zen-figure {
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    line-height: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .zen-fade {
+      animation: zen-k-fade 0.9s ease-out both;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .zen * {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
+
+@keyframes zen-k-fade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

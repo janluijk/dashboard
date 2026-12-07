@@ -1,7 +1,7 @@
 @layer theme, base, components, utilities;
 
 @layer components {
-  @layer hud, hud-motion, hud-scroll, hud-still, zen;
+  @layer hud, hud-motion, hud-scroll, hud-still;
 }
 
 @property --hud-angle {
@@ -1647,100 +1647,6 @@
       animation: none !important;
       transition: none !important;
     }
-  }
-}
-
-@layer components.zen {
-  html:has(.zen) {
-    scrollbar-gutter: stable;
-    scrollbar-color: #3a3a3a var(--paper);
-  }
-
-  .zen {
-    background: var(--paper);
-
-    & :is(h1, p) {
-      text-wrap: pretty;
-    }
-  }
-
-  .zen-figure {
-    font-family: var(--font-mono), ui-monospace, monospace;
-    font-variant-numeric: tabular-nums;
-    font-weight: 400;
-    letter-spacing: -0.01em;
-    line-height: 1;
-  }
-
-  .view-toggle {
-    display: inline-flex;
-    flex: none;
-    border: 1px solid var(--rule);
-    font-family: var(--font-mono), ui-monospace, monospace;
-    font-size: 10px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    transition: opacity 0.2s ease;
-
-    &.is-pending {
-      opacity: 0.55;
-    }
-  }
-
-  .view-toggle-option {
-    display: inline-flex;
-    align-items: center;
-    min-block-size: 2rem;
-    padding-inline: 0.75rem;
-    color: var(--muted);
-    transition:
-      color 0.2s ease,
-      background-color 0.2s ease;
-
-    &:hover {
-      color: var(--ink);
-    }
-
-    &:focus-visible {
-      outline: 1px solid var(--accent);
-      outline-offset: 2px;
-    }
-
-    &[aria-current='page'] {
-      color: var(--ink);
-      background: color-mix(in oklch, var(--accent) 14%, transparent);
-      box-shadow: inset 0 -2px 0 var(--accent);
-    }
-  }
-
-  .view-toggle-option + .view-toggle-option {
-    border-inline-start: 1px solid var(--rule);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .zen-fade {
-      animation: zen-k-fade 0.9s ease-out both;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .zen *,
-    .view-toggle,
-    .view-toggle-option {
-      animation: none !important;
-      transition: none !important;
-    }
-  }
-}
-
-@keyframes zen-k-fade {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
   }
 }
 

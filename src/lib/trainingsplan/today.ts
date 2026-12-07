@@ -1,7 +1,8 @@
 import type { IcuActivity, IcuWellness } from './intervals';
-import { DINNER_MOMENT, DINNERS, LONG_RUN_FUEL, STANDARD_DAY, type Dinner } from './nutrition';
+import { AFTER_TRAINING_MOMENT, DINNER_MOMENT, DINNERS, LONG_RUN_FUEL, STANDARD_DAY, upcomingMeal, type Dinner } from './nutrition';
 import { BLOCK_START, DOUBLES, PACES, PLAN, STRENGTH_LAST_DATE, STRENGTH_TARGET, WEEK_TEMPLATE, type Pace, type Weekday } from './plan';
-import { addDays, daysBetween, isRun, minuteInAmsterdam, mondayOf } from './summary';
+import { minuteInAmsterdam } from './clock';
+import { addDays, daysBetween, isRun, mondayOf } from './summary';
 import { formatDate } from './view';
 
 const WEEKDAYS: Weekday[] = ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'];
@@ -67,16 +68,19 @@ export type TodayStat = {
 
 export type FuelStep = { label: string; text: string };
 
-export type NextMeal = {
+export type TodayMeal = {
   moment: string;
   name: string;
   detail: string;
   isDinner: boolean;
+  untilMinute: number;
 };
 
 export type FoodToday = {
   weekday: Weekday;
-  nextMeal: NextMeal;
+  meals: TodayMeal[];
+  nextMeal: TodayMeal;
+  fuelNote: string | null;
   dinner: Dinner;
   dinnerNote: string | null;
   longRun: { title: string; steps: FuelStep[] } | null;
@@ -320,13 +324,14 @@ function dinnerOn(weekday: Weekday): Dinner {
   return DINNERS.find((candidate) => candidate.name === DINNER_BY_WEEKDAY[weekday]) ?? DINNERS[0];
 }
 
-function buildNextMeal(minute: number, dinner: Dinner, dinnerNote: string | null): NextMeal {
-  const upcoming = STANDARD_DAY.find((meal) => minute < meal.untilMinute) ?? STANDARD_DAY[0];
-  const isDinner = upcoming.moment === DINNER_MOMENT;
-  if (isDinner) {
-    return { moment: upcoming.moment, name: dinner.name, detail: dinnerNote ?? dinner.detail, isDinner };
-  }
-  return { moment: upcoming.moment, name: upcoming.moment, detail: upcoming.food, isDinner };
+function todayMeals(dinner: Dinner, dinnerNote: string | null, isRestDay: boolean): TodayMeal[] {
+  const meals = isRestDay ? STANDARD_DAY.filter((meal) => meal.moment !== AFTER_TRAINING_MOMENT) : STANDARD_DAY;
+  return meals.map((meal) => {
+    const isDinner = meal.moment === DINNER_MOMENT;
+    return isDinner
+      ? { moment: meal.moment, name: dinner.name, detail: dinnerNote ?? dinner.detail, isDinner, untilMinute: meal.untilMinute }
+      : { moment: meal.moment, name: meal.moment, detail: meal.food, isDinner, untilMinute: meal.untilMinute };
+  });
 }
 
 function buildFood(today: string, nowMs: number): FoodToday {
@@ -341,9 +346,13 @@ function buildFood(today: string, nowMs: number): FoodToday {
     : isLongRunToday
       ? { title: 'Vandaag lange duurloop', steps: steps.slice(1) }
       : null;
+  const isRestDay = /^rust/i.test(planFor(today).text);
+  const meals = todayMeals(dinner, dinnerNote, isRestDay);
   return {
     weekday,
-    nextMeal: buildNextMeal(minuteInAmsterdam(nowMs), dinner, dinnerNote),
+    meals,
+    nextMeal: upcomingMeal(meals, minuteInAmsterdam(nowMs)),
+    fuelNote: isLongRunToday ? `Lange duurloop: ${steps[1]?.text ?? ''}, daarna ${(steps[2]?.text ?? '').toLowerCase()}` : null,
     dinner,
     dinnerNote,
     longRun,
