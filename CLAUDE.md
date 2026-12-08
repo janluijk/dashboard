@@ -15,12 +15,16 @@ A hub: one Next.js app with one folder per small project. The home page (`src/ap
 
 ## Stack
 - Next.js 16 (App Router) + React 19, Drizzle ORM + Postgres, Tailwind CSS v4.
-- JWT session cookie (jose); Strava OAuth for auth (`src/lib/strava`).
+- JWT session cookie (jose); Strava OAuth for login only (`src/lib/strava`). Run data comes from intervals.icu (`src/lib/trainingsplan/intervals.ts`, `INTERVALS_API_KEY` + `INTERVALS_ATHLETE_ID`, Basic auth `API_KEY:<key>`).
 - Schema in `src/lib/db/schema.ts` holds only `users`. The Neon database still has the tables of the removed dashboard features (activities, todos, albums, segments, ...). `npm run db:push` will offer to drop them; decide consciously.
 
 ## Stafkaart
-- `src/lib/stafkaart/card-data.ts` turns a Strava activity into a table. Laps 7% faster than the median lap are reps (distance rounded to 100 m, 50 m under 300 m); without reps the km splits form the rows.
+- `src/lib/stafkaart/source.ts` loads a run from intervals.icu (laps = `icu_intervals`, km splits from the streams); `card-data.ts` turns it into a table.
+- Lap heart rate is the mean of the second half of the lap (skips the climb after a rest); a flat line (strap dropped out) shows `–`. Laps 7% faster than the median lap are reps (distance rounded to 100 m, 50 m under 300 m); without reps the km splits form the rows.
 - `src/lib/stafkaart/Card.tsx` is the satori layout (flexbox only, no SVG `<text>`), `render.tsx` loads the fonts from `assets/fonts`.
+
+## Afvinken
+- The hub (`TodayZen` → `WorkoutChecks.tsx`) lists this week's planned intervals.icu workouts up to today. `src/lib/trainingsplan/check.ts` compares each with its run (`paired_activity_id`, else a run that day): distance ≥ 92% of plan; for a repeat block in `workout_doc`, laps within 15 s/km of the work pace are reps (total ≥ 90% of plan, pace within ±3 s of the range, peak lap hr ≤ LTHR); otherwise the easy pace must not be faster than the range. 20 s strides are not checked. Strength counts when a WeightTraining activity exists that day.
 
 ## Hardlopen
 - `content/hardlopen.md` is the owner's running notebook; `src/lib/hardlopen/notebook.ts` parses it, `src/app/hardlopen/page.tsx` renders it.

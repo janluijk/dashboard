@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getCurrentUser } from '@/lib/auth/session';
-import { fetchActivity, getStravaClient } from '@/lib/strava/client';
 import { buildCardData } from '@/lib/stafkaart/card-data';
+import { loadRun } from '@/lib/stafkaart/source';
 import { LoginScreen } from '@/components/LoginScreen';
 import { CardEditor } from './CardEditor';
 
@@ -16,15 +16,11 @@ export default async function StafkaartRunPage({ params }: { params: Promise<{ i
     return <LoginScreen next={`/stafkaart/${id}`} />;
   }
 
-  const activityId = Number(id);
-  const isValidId = Number.isSafeInteger(activityId);
-  if (!isValidId) {
+  const run = await loadRun(id);
+  if (!run) {
     notFound();
   }
-
-  const client = await getStravaClient(user.id);
-  const activity = await fetchActivity(client, activityId);
-  const data = buildCardData(activity);
+  const data = buildCardData(run.card);
 
   return (
     <main className="min-h-screen px-5 py-8 sm:px-10">
@@ -32,7 +28,7 @@ export default async function StafkaartRunPage({ params }: { params: Promise<{ i
         <Link href="/stafkaart" className="text-sm text-muted transition hover:text-ink">
           ← Runs
         </Link>
-        <CardEditor activityId={id} initialTitle={data.title} fileName={`stafkaart-${activity.start_date_local.slice(0, 10)}.png`} />
+        <CardEditor activityId={id} initialTitle={data.title} fileName={`stafkaart-${run.date}.png`} />
       </div>
     </main>
   );

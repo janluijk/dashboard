@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireUser } from '@/lib/auth/session';
-import { fetchActivity, getStravaClient } from '@/lib/strava/client';
 import { buildCardData } from '@/lib/stafkaart/card-data';
+import { loadRun } from '@/lib/stafkaart/source';
 import { renderCard } from '@/lib/stafkaart/render';
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -12,14 +12,10 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   }
 
   const { id } = await params;
-  const activityId = Number(id);
-  const isValidId = Number.isSafeInteger(activityId);
-  if (!isValidId) {
-    return NextResponse.json({ error: 'bad id' }, { status: 400 });
+  const run = await loadRun(id);
+  if (!run) {
+    return NextResponse.json({ error: 'not found' }, { status: 404 });
   }
-
-  const client = await getStravaClient(user.id);
-  const activity = await fetchActivity(client, activityId);
-  const data = buildCardData(activity, req.nextUrl.searchParams.get('title'));
+  const data = buildCardData(run.card, req.nextUrl.searchParams.get('title'));
   return renderCard(data);
 }

@@ -1,4 +1,16 @@
-import type { StravaDetailedActivity, StravaLap } from '@/lib/strava/client';
+export type CardLap = {
+  distance: number;
+  seconds: number;
+  hr: number | null;
+};
+
+export type CardActivity = {
+  distance: number;
+  movingTime: number;
+  averageHr: number | null;
+  laps: CardLap[];
+  splits: CardLap[];
+};
 
 type Segment = {
   km: number;
@@ -49,7 +61,7 @@ function formatHr(hr: number | null): string {
   return hr ? String(Math.round(hr)) : '–';
 }
 
-function roundedMeters(km: number): number {
+export function roundedMeters(km: number): number {
   const meters = km * 1000;
   const isShort = meters < 300;
   if (isShort) {
@@ -58,7 +70,7 @@ function roundedMeters(km: number): number {
   return Math.round(meters / 100) * 100;
 }
 
-function distanceLabel(meters: number): string {
+export function distanceLabel(meters: number): string {
   const isShort = meters < 1000;
   if (isShort) {
     return `${meters} m`;
@@ -66,9 +78,9 @@ function distanceLabel(meters: number): string {
   return `${String(meters / 1000).replace('.', ',')} km`;
 }
 
-function toSegment(lap: StravaLap): Segment {
+function toSegment(lap: CardLap): Segment {
   const km = lap.distance / 1000;
-  return { km, seconds: lap.elapsed_time, paceS: lap.elapsed_time / km, hr: lap.average_heartrate ?? null, isWork: false };
+  return { km, seconds: lap.seconds, paceS: lap.seconds / km, hr: lap.hr, isWork: false };
 }
 
 function median(values: number[]): number {
@@ -108,14 +120,14 @@ function toRow(segment: Segment): Row {
   };
 }
 
-export function buildCardData(activity: StravaDetailedActivity, titleOverride?: string | null): CardData {
+export function buildCardData(activity: CardActivity, titleOverride?: string | null): CardData {
   const totalKm = activity.distance / 1000;
-  const laps = markWork((activity.laps ?? []).filter((l) => l.distance >= MIN_LAP_METERS).map(toSegment));
+  const laps = markWork(activity.laps.filter((l) => l.distance >= MIN_LAP_METERS && l.seconds > 0).map(toSegment));
   const work = laps.filter((l) => l.isWork);
   const isInterval = work.length >= 2;
 
-  const splits = (activity.splits_metric ?? []).filter((s) => s.distance >= MIN_FULL_SPLIT_KM * 1000).map(toSegment);
-  const whole: Segment = { km: totalKm, seconds: activity.moving_time, paceS: activity.moving_time / totalKm, hr: activity.average_heartrate ?? null, isWork: false };
+  const splits = activity.splits.filter((s) => s.distance >= MIN_FULL_SPLIT_KM * 1000).map(toSegment);
+  const whole: Segment = { km: totalKm, seconds: activity.movingTime, paceS: activity.movingTime / totalKm, hr: activity.averageHr, isWork: false };
   const shown = isInterval ? work : splits.length > 0 ? splits : [whole];
 
   const defaultTitle = isInterval ? intervalTitle(work) : `${formatKm(totalKm)} km`;
