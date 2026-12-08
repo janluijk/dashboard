@@ -1,5 +1,6 @@
 import { formatKm, formatPace } from '@/lib/stafkaart/card-data';
-import { fetchIntervals, type IcuActivity, type IcuWellness } from './intervals';
+import { loadIntervals } from '@/lib/stafkaart/source';
+import type { IcuActivity, IcuWellness } from './intervals';
 import { BLOCK_START, BLOCK_WEEKS, LTHR, PACES, PLAN, RACES, WEEK_TEMPLATE, type PlannedSession, type Race } from './plan';
 import {
   addDays,
@@ -271,7 +272,7 @@ export async function buildKeySessions(activities: IcuActivity[], today: string,
     .sort((a, b) => b.date.localeCompare(a.date));
   return Promise.all(
     days.map(async (day) => {
-      const laps = toLaps(await fetchIntervals(day.main.id));
+      const laps = toLaps(await loadIntervals(day.main.id));
       const km = (day.main.distance ?? 0) / 1000;
       const movingTime = day.main.moving_time ?? 0;
       return {

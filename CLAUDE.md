@@ -20,7 +20,7 @@ A hub: one Next.js app with one folder per small project. The home page (`src/ap
 
 ## Stafkaart
 - `src/lib/stafkaart/source.ts` loads a run from intervals.icu (laps = `icu_intervals`, km splits from the streams); `card-data.ts` turns it into a table.
-- Lap heart rate is the mean of the second half of the lap (skips the climb after a rest); a flat line (strap dropped out) shows `–`. Laps 7% faster than the median lap are reps (distance rounded to 100 m, 50 m under 300 m); without reps the km splits form the rows.
+- Lap heart rate everywhere (card, checks, trainingsplan laps) is the rounded mean of the second half of the lap (`loadIntervals` in `src/lib/stafkaart/source.ts`; skips the climb after a rest); a flat line (strap dropped out) gives none. Decided by the owner for the whole block. Laps 7% faster than the median lap are reps (distance rounded to 100 m, 50 m under 300 m); without reps the km splits form the rows.
 - `src/lib/stafkaart/Card.tsx` is the satori layout (flexbox only, no SVG `<text>`), `render.tsx` loads the fonts from `assets/fonts`.
 
 ## Afvinken

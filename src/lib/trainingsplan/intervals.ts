@@ -80,15 +80,6 @@ export async function fetchWellness(oldest: string, newest: string): Promise<Icu
   return getJson<IcuWellness[]>(credentials, `/athlete/${credentials.athleteId}/wellness?oldest=${oldest}&newest=${newest}`);
 }
 
-export async function fetchIntervals(activityId: string): Promise<IcuInterval[]> {
-  const credentials = readCredentials();
-  if (!credentials) {
-    return [];
-  }
-  const result = await getJson<{ icu_intervals?: IcuInterval[] }>(credentials, `/activity/${activityId}/intervals`);
-  return result?.icu_intervals ?? [];
-}
-
 export type IcuActivityDetail = IcuActivity & {
   elapsed_time: number | null;
   icu_intervals?: IcuInterval[];

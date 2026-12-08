@@ -1,4 +1,4 @@
-import { fetchActivities, fetchActivityDetail, fetchStreams, type IcuActivity, type IcuActivityDetail, type IcuStreams } from '@/lib/trainingsplan/intervals';
+import { fetchActivities, fetchActivityDetail, fetchStreams, type IcuActivity, type IcuActivityDetail, type IcuInterval, type IcuStreams } from '@/lib/trainingsplan/intervals';
 import { addDays, todayInAmsterdam } from '@/lib/trainingsplan/summary';
 import type { CardActivity, CardLap } from './card-data';
 
@@ -48,16 +48,26 @@ function lapHr(heartrate: (number | null)[], from: number, to: number): number |
     return null;
   }
   const isDropout = settled.length >= MIN_DROPOUT_SAMPLES && spread(settled) < MAX_DROPOUT_SPREAD;
-  return isDropout ? null : mean(settled);
+  return isDropout ? null : Math.round(mean(settled));
+}
+
+function settledIntervals(activity: IcuActivityDetail, streams: IcuStreams): IcuInterval[] {
+  const heartrate = streams.heartrate ?? [];
+  return (activity.icu_intervals ?? []).map((interval) => ({ ...interval, average_heartrate: lapHr(heartrate, interval.start_index, interval.end_index) }));
 }
 
 function laps(activity: IcuActivityDetail, streams: IcuStreams): CardLap[] {
-  const heartrate = streams.heartrate ?? [];
-  return (activity.icu_intervals ?? []).map((interval) => ({
+  return settledIntervals(activity, streams).map((interval) => ({
     distance: interval.distance ?? 0,
     seconds: interval.elapsed_time ?? interval.moving_time ?? 0,
-    hr: lapHr(heartrate, interval.start_index, interval.end_index),
+    hr: interval.average_heartrate,
   }));
+}
+
+// Laps with the settled heart rate in place of the lap average, for every lap view.
+export async function loadIntervals(activityId: string): Promise<IcuInterval[]> {
+  const [activity, streams] = await Promise.all([fetchActivityDetail(activityId), fetchStreams(activityId)]);
+  return activity ? settledIntervals(activity, streams) : [];
 }
 
 function kmSplits(streams: IcuStreams): CardLap[] {
