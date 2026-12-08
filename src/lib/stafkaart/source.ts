@@ -38,36 +38,36 @@ function presentHr(heartrate: (number | null)[], from: number, to: number): numb
   return heartrate.slice(from, to + 1).filter((hr): hr is number => typeof hr === 'number' && hr > 0);
 }
 
-// Second half of the lap: skips the climb after a rest and any walking in the lap.
-// A strap that dropped out sends a flat line; that lap gets no heart rate.
+// Mean over the whole lap, like a watch shows it.
+// A strap that dropped out sends a flat line at the end; that lap gets no heart rate.
 function lapHr(heartrate: (number | null)[], from: number, to: number): number | null {
   const samples = presentHr(heartrate, from, to);
-  const settled = samples.slice(Math.floor(samples.length / 2));
-  const hasSamples = settled.length > 0;
+  const hasSamples = samples.length > 0;
   if (!hasSamples) {
     return null;
   }
-  const isDropout = settled.length >= MIN_DROPOUT_SAMPLES && spread(settled) < MAX_DROPOUT_SPREAD;
-  return isDropout ? null : Math.round(mean(settled));
+  const tail = samples.slice(Math.floor(samples.length / 2));
+  const isDropout = tail.length >= MIN_DROPOUT_SAMPLES && spread(tail) < MAX_DROPOUT_SPREAD;
+  return isDropout ? null : Math.round(mean(samples));
 }
 
-function settledIntervals(activity: IcuActivityDetail, streams: IcuStreams): IcuInterval[] {
+function lapIntervals(activity: IcuActivityDetail, streams: IcuStreams): IcuInterval[] {
   const heartrate = streams.heartrate ?? [];
   return (activity.icu_intervals ?? []).map((interval) => ({ ...interval, average_heartrate: lapHr(heartrate, interval.start_index, interval.end_index) }));
 }
 
 function laps(activity: IcuActivityDetail, streams: IcuStreams): CardLap[] {
-  return settledIntervals(activity, streams).map((interval) => ({
+  return lapIntervals(activity, streams).map((interval) => ({
     distance: interval.distance ?? 0,
     seconds: interval.elapsed_time ?? interval.moving_time ?? 0,
     hr: interval.average_heartrate,
   }));
 }
 
-// Laps with the settled heart rate in place of the lap average, for every lap view.
+// Laps with the lap heart rate from the stream (none after a dropout), for every lap view.
 export async function loadIntervals(activityId: string): Promise<IcuInterval[]> {
   const [activity, streams] = await Promise.all([fetchActivityDetail(activityId), fetchStreams(activityId)]);
-  return activity ? settledIntervals(activity, streams) : [];
+  return activity ? lapIntervals(activity, streams) : [];
 }
 
 function kmSplits(streams: IcuStreams): CardLap[] {
