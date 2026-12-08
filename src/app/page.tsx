@@ -1,27 +1,27 @@
 import Link from 'next/link';
 import { getCurrentUser } from '@/lib/auth/session';
-import { PROJECTS } from '@/lib/projects';
+import { PROJECTS, type Project } from '@/lib/projects';
 import { TodayZen } from './trainingsplan/TodayZen';
+
+const delay = (ms: number) => ({ '--delay': `${ms}ms` }) as React.CSSProperties;
 
 export default async function Hub() {
   const user = await getCurrentUser();
   const isAuthed = !!user;
   return (
-    <main className="min-h-screen">
+    <main className="relative min-h-screen overflow-x-clip">
+      <div className="fx-glow pointer-events-none absolute -top-48 left-1/2 -z-10 h-[32rem] w-[48rem] -translate-x-1/2 rounded-full bg-accent/15 blur-[140px]" />
       {isAuthed && <TodayZen />}
-      <div className={`mx-auto px-6 pb-14 sm:px-10 ${isAuthed ? 'max-w-[45rem] pt-6' : 'max-w-2xl pt-14'}`}>
+      <div className={`mx-auto px-6 pb-16 sm:px-10 ${isAuthed ? 'max-w-[45rem] pt-4' : 'max-w-2xl pt-24'}`}>
         {isAuthed ? (
-          <p className="tracked text-xs text-muted">Projecten</p>
+          <p className="tracked text-muted">Projecten</p>
         ) : (
-          <>
-            <p className="tracked text-xs text-muted">Index</p>
-            <h1 className="mt-3 font-serif text-6xl leading-none sm:text-7xl">Hub</h1>
-          </>
+          <h1 className="serif fx-rise text-7xl leading-none sm:text-8xl">Hub</h1>
         )}
-        <ul className={`${isAuthed ? 'mt-4' : 'mt-12'} border-t-2 border-ink`}>
+        <ul className={`${isAuthed ? 'mt-4' : 'mt-12'} grid gap-3 sm:grid-cols-2`}>
           {PROJECTS.map((project, index) => (
-            <li key={project.slug} className="border-b border-rule last:border-b-2 last:border-ink">
-              <ProjectRow index={index + 1} {...project} />
+            <li key={project.slug} className="fx-rise" style={delay(80 + index * 60)}>
+              <ProjectTile index={index + 1} project={project} />
             </li>
           ))}
         </ul>
@@ -30,22 +30,28 @@ export default async function Hub() {
   );
 }
 
-function ProjectRow({ index, slug, title, description, isPrivate, isLive }: { index: number } & (typeof PROJECTS)[number]) {
+function ProjectTile({ index, project }: { index: number; project: Project }) {
   const body = (
-    <div className="flex items-baseline gap-4 py-5">
-      <span className="data w-8 shrink-0 text-sm text-accent">{String(index).padStart(2, '0')}</span>
-      <div className="min-w-0 flex-1">
-        <p className="font-serif text-2xl">{title}</p>
-        <p className="mt-1 text-base text-muted">{description}</p>
+    <div className="flex h-full flex-col gap-6 p-5">
+      <div className="flex items-center justify-between">
+        <span className="data text-sm text-accent">{String(index).padStart(2, '0')}</span>
+        <span className="text-xs text-muted">{project.isLive ? (project.isPrivate ? 'privé' : 'open') : 'binnenkort'}</span>
       </div>
-      <span className="tracked shrink-0 text-[10px] text-muted">{isLive ? (isPrivate ? 'privé' : 'open') : 'binnenkort'}</span>
+      <div>
+        <p className="serif text-2xl leading-tight">{project.title}</p>
+        <p className="mt-1 text-sm text-muted">{project.description}</p>
+      </div>
     </div>
   );
-  if (!isLive) {
-    return <div className="opacity-50">{body}</div>;
+  const tileClass = 'block h-full rounded-3xl border border-line bg-surface';
+  if (!project.isLive) {
+    return <div className={`${tileClass} opacity-40`}>{body}</div>;
   }
   return (
-    <Link href={`/${slug}`} className="block transition hover:bg-paper-deep">
+    <Link
+      href={`/${project.slug}`}
+      className={`${tileClass} group transition duration-300 hover:-translate-y-1 hover:border-accent/40 hover:bg-surface-strong hover:shadow-[0_24px_60px_-30px_rgb(252_76_2/0.6)]`}
+    >
       {body}
     </Link>
   );

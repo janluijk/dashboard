@@ -9,7 +9,7 @@ A hub: one Next.js app with one folder per small project. The home page (`src/ap
 
 ## Adding a project
 1. Add an entry to `PROJECTS` in `src/lib/projects.ts` (`isLive: false` until it works).
-2. Create `src/app/<slug>/page.tsx`. A project may have its own look; the shared tokens (paper, paper-deep, ink, muted, rule, accent, serif, mono, `.tracked`, `.data`) are in `src/app/globals.css`. House style: dark with Strava orange (#fc4c02) as the only accent, scientific, STIX Two Text + IBM Plex Mono, tables with a full grid and an orange rule under the header. Long-form pages (articles) wrap their content in `.article`, which styles headings, links, lists, quotes and tables.
+2. Create `src/app/<slug>/page.tsx`. A project may have its own look; the shared tokens (paper, paper-deep, ink, muted, rule, accent, surface, surface-strong, line; fonts sans, serif, mono; `.serif`, `.tracked`, `.data`, `.pill`, `.fx-rise`, `.fx-glow`) are in `src/app/globals.css`. House style: dark, Strava orange (#fc4c02) as the only accent, soft and lively: Instrument Sans for UI, STIX Two Text for titles and long reads, IBM Plex Mono for numbers; rounded cards on translucent surfaces (`rounded-3xl border-line bg-surface`), pill buttons, a soft orange glow, short rise-in animations, hover lifts. Little text. Long-form pages wrap their content in `.article` (serif, rounded tables with an orange rule under the header). The trainingsplan keeps its own HUD look (`hud.css`).
 3. Private project: start the page with `getCurrentUser()` and render `<LoginScreen next="/<slug>" />` when there is no user. API routes guard with `requireUser().catch(() => null)` and return 401.
 4. `npm run build` must finish without errors or warnings.
 
@@ -29,7 +29,7 @@ A hub: one Next.js app with one folder per small project. The home page (`src/ap
 
 ## Album van de week
 - `/album` is for five friends: Discord OAuth login (`src/lib/aotw/session.ts`, cookie `aotw_session`), only members of the Discord server `AOTW_GUILD_ID` get in. Locally, `AOTW_DEV_LOGIN=1` in `next dev` shows a "play as" switch on the login screen.
-- Own look: Instrument Sans, rounded cards, cover backdrop, light animations (`src/app/album/album.css`). Little text, no explanations.
+- Extra look on top of the house style: cover backdrop, record sleeve, score bars (`src/app/album/album.css`).
 - `/album` is this week (rate, everyone's scores, comments), `/album/<pickId>` an earlier week, `/album/queue` the next draw, who is in the pot, your queue and the top 5. Scores are visible to everyone right away, unlike in the bot.
 - Data lives in Postgres schema `aotw` (guilds, participants, albums = queue, picks, ratings, comments, members). The Discord bot (fork of `Aliijjn/album-of-the-week`) owns the DDL and the weekly draw; the site writes queue entries, ratings and comments. Not in Drizzle, so `db:push` does not touch it.
 - Every write to a guild's queue first locks its row (`SELECT ... FROM aotw.guilds WHERE id=... FOR UPDATE`); ratings take `FOR SHARE`. The bot does the same.

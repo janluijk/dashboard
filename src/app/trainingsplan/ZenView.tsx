@@ -21,7 +21,7 @@ function Label({ children, tone = 'muted' }: { children: ReactNode; tone?: 'mute
 }
 
 function Tag({ children, isDone = false }: { children: ReactNode; isDone?: boolean }) {
-  return <span className={`tracked border px-2 py-1 text-[9px] ${isDone ? 'border-accent/60 text-accent' : 'border-rule text-muted'}`}>{children}</span>;
+  return <span className={`rounded-full px-3 py-1 text-xs ${isDone ? 'bg-accent/15 text-accent' : 'bg-surface-strong text-muted'}`}>{children}</span>;
 }
 
 function Workout({ workout, todayRun }: { workout: WorkoutView; todayRun: DayActual | null }) {
@@ -131,8 +131,8 @@ export function ZenView({ todayLabel, today, week, initialMinute, isUnavailable 
     <section className="zen px-6 pb-10 pt-5 sm:px-10 sm:pt-8">
       <div className="mx-auto max-w-[40rem]">
         <header className="flex items-baseline justify-between gap-4">
-          <p className="font-serif text-lg text-muted first-letter:uppercase sm:text-xl">{todayLabel}</p>
-          <Link href="/trainingsplan" className="tracked shrink-0 text-[10px] text-muted hover:text-ink">
+          <p className="serif text-lg text-muted first-letter:uppercase sm:text-xl">{todayLabel}</p>
+          <Link href="/trainingsplan" className="shrink-0 rounded-full bg-surface px-3 py-1 text-xs text-muted transition hover:bg-surface-strong hover:text-ink">
             Trainingsplan →
           </Link>
         </header>

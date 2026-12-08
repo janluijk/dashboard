@@ -5,8 +5,6 @@
   }
 
   .zen {
-    background: var(--paper);
-
     & :is(h1, p) {
       text-wrap: pretty;
     }
