@@ -30,6 +30,10 @@ export const BLOCK_START = '2026-12-07';
 export const BLOCK_WEEKS = 15;
 export const LTHR = 170;
 export const STRENGTH_TARGET = 2;
+export const WARMUP_KM = 3;
+export const MIN_COOLDOWN_KM = 2;
+export const QUALITY_DAY_KM = 15;
+export const TAPER_QUALITY_DAY_KM = 12;
 
 export const RACES: Race[] = [
   { date: '2026-12-31', name: '15 km', target: '< 56:00 (3:44/km)' },
@@ -63,8 +67,8 @@ type WeekRow = [number, string, number, boolean, [Weekday, string, boolean?][]];
 
 const ROWS: WeekRow[] = [
   [1, '2026-12-07', 109, false, [
-    ['di', '4×2 km op 3:55, pauze 1 min (13 km rustig als de benen nog pijn doen)'],
-    ['do', 'Groep, 6 km in blokken op 4:00, hr ≤ 160 (benen eerst)'],
+    ['di', '4×2 km op 3:55, pauze 1 min'],
+    ['do', 'Groep, 6 km in blokken op 4:00, hr ≤ 160'],
     ['za', '27 km rustig'],
   ]],
   [2, '2026-12-14', 112, false, [

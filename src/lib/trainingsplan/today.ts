@@ -1,6 +1,6 @@
 import type { IcuActivity, IcuWellness } from './intervals';
 import { AFTER_TRAINING_MOMENT, DINNER_MOMENT, DINNERS, LONG_RUN_FUEL, STANDARD_DAY, upcomingMeal, type Dinner } from './nutrition';
-import { BLOCK_START, DOUBLES, PACES, PLAN, STRENGTH_LAST_DATE, STRENGTH_TARGET, WEEK_TEMPLATE, type Pace, type Weekday } from './plan';
+import { BLOCK_START, BLOCK_WEEKS, DOUBLES, MIN_COOLDOWN_KM, PACES, PLAN, STRENGTH_LAST_DATE, STRENGTH_TARGET, QUALITY_DAY_KM, TAPER_QUALITY_DAY_KM, WARMUP_KM, WEEK_TEMPLATE, type Pace, type Weekday } from './plan';
 import { minuteInAmsterdam } from './clock';
 import { addDays, daysBetween, isRun, mondayOf } from './summary';
 import { formatDate } from './view';
@@ -20,6 +20,12 @@ export const DINNER_BY_WEEKDAY: Record<Weekday, string> = {
   zo: 'Rijst met kip',
 };
 
+export type SessionBuild = {
+  warmupKm: number;
+  cooldownKm: number;
+  totalKm: number;
+};
+
 export type DayPlan = {
   date: string;
   label: string;
@@ -34,6 +40,7 @@ export type DayPlan = {
   strength: string | null;
   paces: Pace[];
   plannedKm: [number, number] | null;
+  build: SessionBuild | null;
 };
 
 export type DayActual = {
@@ -201,6 +208,28 @@ export function plannedDistance(text: string): [number, number] | null {
   return [low, Number(match[2] ?? low)];
 }
 
+const INTERVALS = /^(\d+)×(\d+(?:,\d+)?)\s*km\b/;
+const GROUP_BLOCKS = /^Groep, (\d+) km in blokken/;
+
+function workKm(text: string): number | null {
+  const intervals = INTERVALS.exec(text);
+  if (intervals) {
+    return Number(intervals[1]) * Number(intervals[2].replace(',', '.'));
+  }
+  const blocks = GROUP_BLOCKS.exec(text);
+  return blocks ? Number(blocks[1]) : null;
+}
+
+function buildFor(text: string, weekNumber: number | null): SessionBuild | null {
+  const work = workKm(text);
+  if (work === null) {
+    return null;
+  }
+  const dayKm = weekNumber === BLOCK_WEEKS ? TAPER_QUALITY_DAY_KM : QUALITY_DAY_KM;
+  const cooldownKm = Math.max(MIN_COOLDOWN_KM, Math.round(dayKm - WARMUP_KM - work));
+  return { warmupKm: WARMUP_KM, cooldownKm, totalKm: Math.round(WARMUP_KM + work + cooldownKm) };
+}
+
 export function planFor(date: string): DayPlan {
   const weekday = weekdayOf(date);
   const week = PLAN.find((candidate) => candidate.start === mondayOf(date)) ?? null;
@@ -210,6 +239,7 @@ export function planFor(date: string): DayPlan {
   const source: DayPlan['source'] = planned ? 'plan' : 'template';
   const weekNumber = week?.number ?? null;
   const isRace = !!session.isRace;
+  const build = buildFor(session.text, weekNumber);
   return {
     date,
     label: formatDate(date, { weekday: 'short', day: 'numeric', month: 'short' }),
@@ -223,7 +253,8 @@ export function planFor(date: string): DayPlan {
     double: doubleFor(weekday, weekNumber),
     strength: strengthFor(weekday, isRace, date),
     paces: pacesFor(weekday, session.text, isRace),
-    plannedKm: plannedDistance(session.text),
+    plannedKm: build ? [build.totalKm, build.totalKm] : plannedDistance(session.text),
+    build,
   };
 }
 

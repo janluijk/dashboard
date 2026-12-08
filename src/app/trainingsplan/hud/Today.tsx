@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { formatKm, formatPace } from '@/lib/stafkaart/card-data';
 import type { FoodToday, TodayStat, TodayView, WorkoutView } from '@/lib/trainingsplan/today';
+import { BuildLine } from './BuildLine';
 import { Reveal } from './Reveal';
 import { Sparkline } from './Sparkline';
 
@@ -57,6 +58,7 @@ function CompactWorkout({ workout }: { workout: WorkoutView }) {
         {plan.isRace ? '◆ ' : ''}
         {plan.text}
       </p>
+      {plan.build ? <BuildLine build={plan.build} className="text-xs" /> : null}
       <p className="data mt-1.5 flex flex-wrap gap-x-3 text-[10px] text-muted">
         {hasRun ? (
           <span className="text-accent">
@@ -99,6 +101,7 @@ function WorkoutCard({ workout }: { workout: WorkoutView }) {
         {plan.isRace ? '◆ ' : ''}
         {plan.text}
       </p>
+      {plan.build ? <BuildLine build={plan.build} className="text-xs" /> : null}
       {plan.double || plan.strength || plan.isLongRun ? (
         <div className="flex flex-wrap gap-1.5">
           {plan.isLongRun ? <Chip tone="accent">Lange duurloop</Chip> : null}

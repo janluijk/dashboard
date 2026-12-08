@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { formatKm, formatPace } from '@/lib/stafkaart/card-data';
 import type { DayActual, ThisWeek, TodayView, WeekDayRow, WorkoutView } from '@/lib/trainingsplan/today';
+import { BuildLine } from './hud/BuildLine';
 import { NowPanel } from './NowPanel';
 import './zen.css';
 
@@ -35,6 +36,7 @@ function Workout({ workout, todayRun }: { workout: WorkoutView; todayRun: DayAct
       <h1 id="zen-workout" className={`mt-3 font-serif text-[1.85rem] leading-[1.18] sm:text-[2.75rem] sm:leading-[1.12] ${plan.isRace ? 'text-accent' : 'text-ink'}`}>
         {plan.text}
       </h1>
+      {plan.build ? <BuildLine build={plan.build} className="mt-3 text-sm" /> : null}
       {pace ? (
         <p className="data mt-4 flex flex-wrap items-baseline gap-x-2 text-muted">
           <span className="tracked text-[10px]">{pace.label}</span>
