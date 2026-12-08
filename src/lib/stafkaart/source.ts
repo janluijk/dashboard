@@ -7,6 +7,7 @@ const RECENT_DAYS = 60;
 const SPLIT_METERS = 1000;
 const MIN_DROPOUT_SAMPLES = 60;
 const MAX_DROPOUT_SPREAD = 0.5;
+const END_WINDOW_SECONDS = 30;
 
 export type RecentRun = Pick<IcuActivity, 'id' | 'name' | 'start_date_local'> & { distance: number; movingTime: number };
 
@@ -38,22 +39,32 @@ function presentHr(heartrate: (number | null)[], from: number, to: number): numb
   return heartrate.slice(from, to + 1).filter((hr): hr is number => typeof hr === 'number' && hr > 0);
 }
 
-// Mean over the whole lap, like a watch shows it.
+// End heart rate: the mean of the last 30 s of the lap, where a steady rep peaks,
+// whatever the lap button or the climb after a rest did.
 // A strap that dropped out sends a flat line at the end; that lap gets no heart rate.
-function lapHr(heartrate: (number | null)[], from: number, to: number): number | null {
+function lapHr(heartrate: (number | null)[], time: (number | null)[], from: number, to: number): number | null {
   const samples = presentHr(heartrate, from, to);
-  const hasSamples = samples.length > 0;
-  if (!hasSamples) {
-    return null;
-  }
   const tail = samples.slice(Math.floor(samples.length / 2));
   const isDropout = tail.length >= MIN_DROPOUT_SAMPLES && spread(tail) < MAX_DROPOUT_SPREAD;
-  return isDropout ? null : Math.round(mean(samples));
+  if (isDropout) {
+    return null;
+  }
+  const endTime = time[to] ?? 0;
+  const last: number[] = [];
+  for (let i = from; i <= to; i++) {
+    const hr = heartrate[i];
+    const isInWindow = (time[i] ?? 0) > endTime - END_WINDOW_SECONDS;
+    if (isInWindow && typeof hr === 'number' && hr > 0) {
+      last.push(hr);
+    }
+  }
+  return last.length > 0 ? Math.round(mean(last)) : null;
 }
 
 function lapIntervals(activity: IcuActivityDetail, streams: IcuStreams): IcuInterval[] {
   const heartrate = streams.heartrate ?? [];
-  return (activity.icu_intervals ?? []).map((interval) => ({ ...interval, average_heartrate: lapHr(heartrate, interval.start_index, interval.end_index) }));
+  const time = streams.time ?? [];
+  return (activity.icu_intervals ?? []).map((interval) => ({ ...interval, average_heartrate: lapHr(heartrate, time, interval.start_index, interval.end_index) }));
 }
 
 function laps(activity: IcuActivityDetail, streams: IcuStreams): CardLap[] {
@@ -64,7 +75,7 @@ function laps(activity: IcuActivityDetail, streams: IcuStreams): CardLap[] {
   }));
 }
 
-// Laps with the lap heart rate from the stream (none after a dropout), for every lap view.
+// Laps with the end heart rate in place of the lap average, for every lap view.
 export async function loadIntervals(activityId: string): Promise<IcuInterval[]> {
   const [activity, streams] = await Promise.all([fetchActivityDetail(activityId), fetchStreams(activityId)]);
   return activity ? lapIntervals(activity, streams) : [];

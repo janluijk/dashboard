@@ -136,7 +136,7 @@ function qualityItems(laps: CardLap[], block: WorkBlock, lthr: number): CheckIte
   const peak = heartRates.length > 0 ? Math.round(Math.max(...heartRates)) : null;
   items.push({
     key: 'hr',
-    value: peak === null ? 'hr –' : `hr ${peak}`,
+    value: peak === null ? 'eind-hr –' : `eind-hr ${peak}`,
     target: `≤ ${lthr}`,
     tone: peak === null ? 'none' : peak <= lthr ? 'ok' : 'warn',
   });

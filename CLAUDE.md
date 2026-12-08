@@ -20,11 +20,11 @@ A hub: one Next.js app with one folder per small project. The home page (`src/ap
 
 ## Stafkaart
 - `src/lib/stafkaart/source.ts` loads a run from intervals.icu (laps = `icu_intervals`, km splits from the streams); `card-data.ts` turns it into a table.
-- Lap heart rate everywhere (card, checks, trainingsplan laps) is the rounded mean over the whole lap (`loadIntervals` in `src/lib/stafkaart/source.ts`); a flat line in the second half (strap dropped out) gives none. Decided by the owner for the whole block.
+- Lap heart rate everywhere (card, checks, trainingsplan laps) is the end heart rate: rounded mean of the last 30 s of the lap (`loadIntervals` in `src/lib/stafkaart/source.ts`), labelled EIND-HR / eind-hr. A flat line in the second half (strap dropped out) gives none. Km splits keep the plain mean. Decided by the owner for the whole block.
 - `src/lib/stafkaart/Card.tsx` is the satori layout (flexbox only, no SVG `<text>`), `render.tsx` loads the fonts from `assets/fonts`.
 
 ## Afvinken
-- The hub (`TodayZen` → `WorkoutChecks.tsx`) lists this week's planned intervals.icu workouts up to today. `src/lib/trainingsplan/check.ts` compares each with its run (`paired_activity_id`, else a run that day): distance ≥ 92% of plan; for a repeat block in `workout_doc`, laps within 15 s/km of the work pace are reps (total ≥ 90% of plan, pace within ±3 s of the range, peak lap hr ≤ LTHR); otherwise the easy pace must not be faster than the range. 20 s strides are not checked. Strength counts when a WeightTraining activity exists that day.
+- The hub (`TodayZen` → `WorkoutChecks.tsx`) lists this week's planned intervals.icu workouts up to today. `src/lib/trainingsplan/check.ts` compares each with its run (`paired_activity_id`, else a run that day): distance ≥ 92% of plan; for a repeat block in `workout_doc`, laps within 15 s/km of the work pace are reps (total ≥ 90% of plan, pace within ±3 s of the range, peak end hr ≤ LTHR); otherwise the easy pace must not be faster than the range. 20 s strides are not checked. Strength counts when a WeightTraining activity exists that day.
 
 ## Hardlopen
 - `content/hardlopen.md` is the owner's running notebook; `src/lib/hardlopen/notebook.ts` parses it, `src/app/hardlopen/page.tsx` renders it.

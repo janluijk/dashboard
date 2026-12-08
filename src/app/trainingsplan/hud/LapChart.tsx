@@ -161,7 +161,7 @@ export function LapChart({ laps, scale, lthr }: { laps: Lap[]; scale: LapScale; 
           title={`Lap ${hovered + 1} · ${formatDecimal(hoveredSegment.start / 1000, 1)}–${formatDecimal(hoveredSegment.end / 1000, 1)} km`}
           rows={[
             { key: 'pace', value: `${formatPace(hoveredSegment.lap.secondsPerKm)}/km`, label: `${Math.round(hoveredSegment.lap.meters)} m`, swatch: lapColor(hoveredSegment.lap, lthr) },
-            { key: 'hr', value: hoveredSegment.lap.averageHr ? String(Math.round(hoveredSegment.lap.averageHr)) : '–', label: (hoveredSegment.lap.averageHr ?? 0) > lthr ? `hr, boven LTHR ${lthr}` : 'hr gemiddeld', swatch: 'var(--ink)' },
+            { key: 'hr', value: hoveredSegment.lap.averageHr ? String(Math.round(hoveredSegment.lap.averageHr)) : '–', label: (hoveredSegment.lap.averageHr ?? 0) > lthr ? `eind-hr, boven LTHR ${lthr}` : 'eind-hr', swatch: 'var(--ink)' },
           ]}
           footer={hoveredSegment.lap.isRep ? 'snel stuk' : null}
         />

@@ -42,7 +42,7 @@ function columns(data: CardData): Column[] {
   const distance: Column = { label: 'Afstand', unit: 'm', weight: 1, isRight: true, isIndex: false, value: (r) => ({ main: r.distance, extra: '' }) };
   const paceWithTime: Column = { label: 'Tempo', unit: 'min/km (tijd)', weight: 2.3, isRight: true, isIndex: false, value: (r) => ({ main: `${r.pace}/km`, extra: `(${r.time})` }) };
   const pace: Column = { label: 'Tempo', unit: 'min/km', weight: 1.6, isRight: true, isIndex: false, value: (r) => ({ main: `${r.pace}/km`, extra: '' }) };
-  const hr: Column = { label: 'HR', unit: 'bpm', weight: 0.9, isRight: true, isIndex: false, value: (r) => ({ main: r.hr, extra: '' }) };
+  const hr: Column = { label: data.isInterval ? 'Eind-HR' : 'HR', unit: 'bpm', weight: 0.9, isRight: true, isIndex: false, value: (r) => ({ main: r.hr, extra: '' }) };
   return data.isInterval ? [index, distance, paceWithTime, hr] : [index, pace, hr];
 }
 
