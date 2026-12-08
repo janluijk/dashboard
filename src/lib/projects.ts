@@ -33,6 +33,6 @@ export const PROJECTS: Project[] = [
     title: 'Album van de week',
     description: 'Elke week één album voor de vijf, met cijfers.',
     isPrivate: true,
-    isLive: false,
+    isLive: true,
   },
 ];
