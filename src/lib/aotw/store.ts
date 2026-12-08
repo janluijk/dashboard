@@ -176,12 +176,15 @@ export async function ratePick(listenerId: string, pickId: number, score: number
   if (!isValidScore) {
     throw new AotwError('Kies een cijfer van 0 tot 10.');
   }
-  const rows = await db.execute(sql`SELECT 1 FROM aotw.picks WHERE guild_id = ${guild} AND id = ${pickId} AND status = 'sent'`);
-  const isKnownPick = rows.length > 0;
-  if (!isKnownPick) {
-    throw new AotwError('Dat album staat niet in de geschiedenis.');
-  }
-  await db.execute(sql`
-    INSERT INTO aotw.ratings (pick_id, user_id, score) VALUES (${pickId}, ${listenerId}, ${score})
-    ON CONFLICT (pick_id, user_id) DO UPDATE SET score = excluded.score`);
+  await db.transaction(async (tx) => {
+    await tx.execute(sql`SELECT 1 FROM aotw.guilds WHERE id = ${guild} FOR SHARE`);
+    const rows = await tx.execute(sql`SELECT 1 FROM aotw.picks WHERE guild_id = ${guild} AND id = ${pickId} AND status = 'sent'`);
+    const isKnownPick = rows.length > 0;
+    if (!isKnownPick) {
+      throw new AotwError('Dat album staat niet in de geschiedenis.');
+    }
+    await tx.execute(sql`
+      INSERT INTO aotw.ratings (pick_id, user_id, score) VALUES (${pickId}, ${listenerId}, ${score})
+      ON CONFLICT (pick_id, user_id) DO UPDATE SET score = excluded.score`);
+  });
 }
