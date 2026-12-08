@@ -28,4 +28,11 @@ export const PROJECTS: Project[] = [
     isPrivate: true,
     isLive: true,
   },
+  {
+    slug: 'album',
+    title: 'Album van de week',
+    description: 'Elke week één album voor de vijf, met cijfers.',
+    isPrivate: true,
+    isLive: false,
+  },
 ];

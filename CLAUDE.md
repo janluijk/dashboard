@@ -26,3 +26,9 @@ A hub: one Next.js app with one folder per small project. The home page (`src/ap
 - `content/hardlopen.md` is the owner's running notebook; `src/lib/hardlopen/notebook.ts` parses it, `src/app/hardlopen/page.tsx` renders it.
 - A claim is a `## S<n> Title` section starting with `- Status:` (open, gesteund, verworpen), `- Zekerheid:`, `- Sinds:`, `- Herzien:` lines, then `### Stelling`, `### Voorspelling`, `### Falsificatie`, `### Waarnemingen`. Other `##` sections render as appendices. HTML comments are ignored; the template sits in one.
 - Write the owner's views as given. Do not correct or soften them; only fix form. Rejected claims stay in the document. Log every change under `## Revisies`.
+
+## Album van de week
+- `/album` is for five friends, not the owner only: login is Discord OAuth (`src/lib/aotw/session.ts`, cookie `aotw_session`), and only members of the Discord server `AOTW_GUILD_ID` get in.
+- The data lives in Postgres schema `aotw` (guilds, participants, albums = queue, picks, ratings, members). The Discord bot (fork of `Aliijjn/album-of-the-week`) owns the DDL and the weekly draw; the site reads everything and writes queue entries and ratings. Not in Drizzle, so `db:push` does not touch it.
+- Every write to a guild's queue first locks its row: `SELECT ... FROM aotw.guilds WHERE id=... FOR UPDATE`. The bot does the same.
+- Spotify links and covers come from the Spotify search API (client credentials), cached for a week; without keys the page falls back to a search link.
