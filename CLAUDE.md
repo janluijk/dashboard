@@ -28,7 +28,9 @@ A hub: one Next.js app with one folder per small project. The home page (`src/ap
 - Write the owner's views as given. Do not correct or soften them; only fix form. Rejected claims stay in the document. Log every change under `## Revisies`.
 
 ## Album van de week
-- `/album` is for five friends, not the owner only: login is Discord OAuth (`src/lib/aotw/session.ts`, cookie `aotw_session`), and only members of the Discord server `AOTW_GUILD_ID` get in.
-- The data lives in Postgres schema `aotw` (guilds, participants, albums = queue, picks, ratings, members). The Discord bot (fork of `Aliijjn/album-of-the-week`) owns the DDL and the weekly draw; the site reads everything and writes queue entries and ratings. Not in Drizzle, so `db:push` does not touch it.
-- Every write to a guild's queue first locks its row: `SELECT ... FROM aotw.guilds WHERE id=... FOR UPDATE`. The bot does the same.
-- Spotify links and covers come from the Spotify search API (client credentials), cached for a week; without keys the page falls back to a search link.
+- `/album` is for five friends: Discord OAuth login (`src/lib/aotw/session.ts`, cookie `aotw_session`), only members of the Discord server `AOTW_GUILD_ID` get in. Locally, `AOTW_DEV_LOGIN=1` in `next dev` shows a "play as" switch on the login screen.
+- Own look: Instrument Sans, rounded cards, cover backdrop, light animations (`src/app/album/album.css`). Little text, no explanations.
+- `/album` is this week (rate, everyone's scores, comments), `/album/<pickId>` an earlier week, `/album/queue` the next draw, who is in the pot, your queue and the top 5. Scores are visible to everyone right away, unlike in the bot.
+- Data lives in Postgres schema `aotw` (guilds, participants, albums = queue, picks, ratings, comments, members). The Discord bot (fork of `Aliijjn/album-of-the-week`) owns the DDL and the weekly draw; the site writes queue entries, ratings and comments. Not in Drizzle, so `db:push` does not touch it.
+- Every write to a guild's queue first locks its row (`SELECT ... FROM aotw.guilds WHERE id=... FOR UPDATE`); ratings take `FOR SHARE`. The bot does the same.
+- Covers and links: Spotify search API when `SPOTIFY_CLIENT_*` is set, otherwise an iTunes cover and a Spotify search link; cached for a week.
