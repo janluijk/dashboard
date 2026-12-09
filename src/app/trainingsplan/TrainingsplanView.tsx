@@ -67,7 +67,7 @@ import './hud.css';
 const PACE_STEP_SECONDS = 30;
 const SLOWEST_PACE_CAP = 390;
 const RECENT_KEY_SESSION_DAYS = 7;
-const QUALITY_NOTE = 'Elke kwaliteitssessie begint met 3–5 km rustig inlopen en is progressief. Drempel op 3:50–3:55, hr < 172 is leidend; donderdag met de groep in blokken van 2–3 km. Dagen boven 13 km als double.';
+const QUALITY_NOTE = 'Elke kwaliteitssessie begint met 3–5 km rustig inlopen en is progressief. Drempel op 3:52–3:58, hr < 172 is leidend; donderdag met de groep in blokken van 2–3 km. Dagen boven 13 km als double.';
 
 export type ShareInfo = { untilLabel: string };
 
