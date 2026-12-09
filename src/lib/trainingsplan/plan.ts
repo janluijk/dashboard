@@ -81,7 +81,7 @@ type WeekRow = [number, string, number, boolean, [Weekday, string, boolean?][]];
 const ROWS: WeekRow[] = [
   [1, '2026-12-07', 109, false, [
     ['di', '4×2 km op 3:55, pauze 1 min'],
-    ['do', 'Groep, 6 km in blokken op 4:00, hr ≤ 160'],
+    ['do', 'Groep, 6 km in blokken op 3:52–3:58, hr < 175'],
     ['za', '27 km rustig'],
   ]],
   [2, '2026-12-14', 112, false, [
@@ -133,23 +133,23 @@ const ROWS: WeekRow[] = [
   ]],
   [11, '2027-02-15', 124, false, [
     ['di', '2×5 km op 3:55'],
-    ['do', 'Groep, 6 km in blokken op 4:00, hr ≤ 160'],
+    ['do', 'Groep, 6 km in blokken op 3:52–3:58, hr < 175'],
     ['za', '30 km met 5-6-7 km: 5 en 6 met de groep, 7 op 4:00, gels oefenen'],
   ]],
   [12, '2027-02-22', 130, false, [
     ['di', '3×3 km op 3:55'],
-    ['do', 'Groep, 6 km in blokken op 4:00, hr ≤ 160'],
+    ['do', 'Groep, 6 km in blokken op 3:52–3:58, hr < 175'],
     ['za', '32 km met 6-8-6 km: 6 en 8 met de groep, laatste 6 op 4:00, gels oefenen'],
   ]],
   [13, '2027-03-01', 135, false, [
     ['di', '2×5 km op 3:55, pauze 2 min'],
-    ['do', 'Groep, 6 km in blokken op 4:00, hr ≤ 160'],
+    ['do', 'Groep, 6 km in blokken op 3:52–3:58, hr < 175'],
     ['vr', '15 km rustig'],
     ['za', '30 km met 2×4 km met de groep (4:15–4:20), laatste 8 km op 4:00, gels zoals op de marathon'],
   ]],
   [14, '2027-03-08', 100, false, [
     ['di', '3×3 km op 3:55, pauze 90 s'],
-    ['do', 'Groep, 6 km in blokken op 4:00, hr ≤ 160'],
+    ['do', 'Groep, 6 km in blokken op 3:52–3:58, hr < 175'],
     ['vr', '10 km rustig'],
     ['za', '22 km met 8 km op 4:00, gels zoals op de marathon'],
   ]],
