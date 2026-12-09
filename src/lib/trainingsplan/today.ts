@@ -177,10 +177,10 @@ function pacesFor(weekday: Weekday, text: string, isRace: boolean): Pace[] {
     add('15 km');
   }
   if (weekday === 'di' && /×|drempel/i.test(text)) {
-    add('Drempel, hr < 175');
+    add('Drempel, hr < 172');
   }
   if (weekday === 'do' && /groep|drempel/i.test(text)) {
-    add('Drempel, hr < 175');
+    add('Drempel, hr < 172');
   }
   if (/sub-3|4:00|\bMP\b/.test(text)) {
     add('Marathon (MP)');

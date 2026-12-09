@@ -1,7 +1,7 @@
 import { distanceLabel, formatKm, formatPace, roundedMeters, type CardLap } from '@/lib/stafkaart/card-data';
 import { loadLaps } from '@/lib/stafkaart/source';
 import type { IcuActivity, IcuEvent, IcuStep } from './intervals';
-import { LTHR, SESSION_VERDICTS, type SessionVerdict } from './plan';
+import { SESSION_VERDICTS, THRESHOLD_HR_CAP, type SessionVerdict } from './plan';
 import { isRun } from './summary';
 import { formatDate } from './view';
 
@@ -114,7 +114,7 @@ function paceTone(secondsPerKm: number, pace: Pace): CheckTone {
   return isInRange ? 'ok' : 'warn';
 }
 
-function qualityItems(laps: CardLap[], block: WorkBlock, lthr: number): CheckItem[] {
+function qualityItems(laps: CardLap[], block: WorkBlock, hrCap: number): CheckItem[] {
   const reps = laps.filter((lap) => lap.distance >= MIN_REP_METERS && lap.seconds > 0 && (lap.seconds / lap.distance) * 1000 <= block.pace.end + REP_PACE_SLACK_S);
   const plannedMeters = block.reps * block.meters;
   const repMeters = reps.reduce((sum, lap) => sum + lap.distance, 0);
@@ -138,8 +138,8 @@ function qualityItems(laps: CardLap[], block: WorkBlock, lthr: number): CheckIte
   items.push({
     key: 'hr',
     value: peak === null ? 'eind-hr –' : `eind-hr ${peak}`,
-    target: `≤ ${lthr}`,
-    tone: peak === null ? 'none' : peak <= lthr ? 'ok' : 'warn',
+    target: `< ${hrCap}`,
+    tone: peak === null ? 'none' : peak < hrCap ? 'ok' : 'warn',
   });
   return items;
 }
@@ -161,7 +161,7 @@ async function runItems(event: IcuEvent, activity: IcuActivity): Promise<CheckIt
   const items = [distanceItem(activity, event.distance)];
   if (block) {
     const laps = await loadLaps(activity.id);
-    items.push(...qualityItems(laps, block, event.workout_doc?.lthr ?? LTHR));
+    items.push(...qualityItems(laps, block, THRESHOLD_HR_CAP));
   } else {
     items.push(easyPaceItem(activity, mainPace(steps)));
   }
