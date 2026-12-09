@@ -81,37 +81,37 @@ type WeekRow = [number, string, number, boolean, [Weekday, string, boolean?][]];
 
 const ROWS: WeekRow[] = [
   [1, '2026-12-07', 109, false, [
-    ['di', '4×2 km op 3:50–3:55, hr < 172, pauze 1 min'],
+    ['di', '4×2 km op 3:50–3:55, hr < 172, pauze 2 min (wandelen mag)'],
     ['do', 'Groep, 6 km in blokken op 3:50–3:55, hr < 172'],
     ['za', '27 km rustig'],
   ]],
   [2, '2026-12-14', 112, false, [
-    ['di', '3×3 km op 3:50–3:55, hr < 172, pauze 90 s'],
+    ['di', '3×3 km op 3:50–3:55, hr < 172, pauze 2 min (wandelen mag)'],
     ['do', 'Groep, 8 km in blokken op 3:50–3:55, hr < 172'],
     ['za', '27 km rustig'],
   ]],
   [3, '2026-12-21', 113, false, [
-    ['di', '3×3 km op 3:50–3:55, hr < 172'],
+    ['di', '3×3 km op 3:50–3:55, hr < 172, pauze 2 min (wandelen mag)'],
     ['do', 'Groep, 8 km in blokken op 3:50–3:55, hr < 172 (kerst: alleen)'],
     ['za', '28 km rustig'],
   ]],
   [4, '2026-12-28', 107, true, [
-    ['di', '3×2 km op 3:50–3:55, hr < 172'],
+    ['di', '3×2 km op 3:50–3:55, hr < 172, pauze 2 min (wandelen mag)'],
     ['do', '15 km, < 56:00 (3:44)', true],
     ['za', '26 km rustig'],
   ]],
   [5, '2027-01-04', 117, false, [
-    ['di', '2×5 km op 3:50–3:55, hr < 172, pauze 2 min'],
+    ['di', '2×5 km op 3:50–3:55, hr < 172, pauze 2 min (wandelen mag)'],
     ['do', 'Groep, 10 km in blokken op 3:50–3:55, hr < 172'],
     ['za', '28 km, laatste 5 km op 4:10'],
   ]],
   [6, '2027-01-11', 118, false, [
-    ['di', '3×3 km op 3:50–3:55, hr < 172'],
+    ['di', '3×3 km op 3:50–3:55, hr < 172, pauze 2 min (wandelen mag)'],
     ['do', 'Groep, 8 km in blokken op 3:50–3:55, hr < 172'],
     ['za', '28 km met 3×3 km met de sub-3 groep (4:15–4:20), gels oefenen'],
   ]],
   [7, '2027-01-18', 99, true, [
-    ['di', '3×2 km op 3:50–3:55, hr < 172'],
+    ['di', '3×2 km op 3:50–3:55, hr < 172, pauze 2 min (wandelen mag)'],
     ['do', '13 km met 5×1 min vlot'],
     ['za', '8 km + versnellingen (groepsblok 3×3 overslaan)'],
     ['zo', 'Halve marathon, < 1:20 (3:47)', true],
@@ -122,7 +122,7 @@ const ROWS: WeekRow[] = [
     ['za', '28–30 km met 3×6 km met de sub-3 groep (4:15–4:20), gels oefenen'],
   ]],
   [9, '2027-02-01', 106, true, [
-    ['di', '3×3 km op 3:50–3:55, hr < 172'],
+    ['di', '3×3 km op 3:50–3:55, hr < 172, pauze 2 min (wandelen mag)'],
     ['do', '13 km rustig'],
     ['za', '8 km + versnellingen'],
     ['zo', 'Asselronde (25 van Apeldoorn), 1:36 (3:50), start 11:30 Loolaan. Optie: marathonsimulatie op 3:58–4:02', true],
@@ -133,30 +133,30 @@ const ROWS: WeekRow[] = [
     ['za', '32 km rustig (groep easy)'],
   ]],
   [11, '2027-02-15', 124, false, [
-    ['di', '2×5 km op 3:50–3:55, hr < 172'],
+    ['di', '2×5 km op 3:50–3:55, hr < 172, pauze 2 min (wandelen mag)'],
     ['do', 'Groep, 6 km in blokken op 3:50–3:55, hr < 172'],
     ['za', '30 km met 5-6-7 km: 5 en 6 met de groep, 7 op 4:00, gels oefenen'],
   ]],
   [12, '2027-02-22', 130, false, [
-    ['di', '3×3 km op 3:50–3:55, hr < 172'],
+    ['di', '3×3 km op 3:50–3:55, hr < 172, pauze 2 min (wandelen mag)'],
     ['do', 'Groep, 6 km in blokken op 3:50–3:55, hr < 172'],
     ['za', '32 km met 6-8-6 km: 6 en 8 met de groep, laatste 6 op 4:00, gels oefenen'],
   ]],
   [13, '2027-03-01', 135, false, [
-    ['di', '2×5 km op 3:50–3:55, hr < 172, pauze 2 min'],
+    ['di', '2×5 km op 3:50–3:55, hr < 172, pauze 2 min (wandelen mag)'],
     ['do', 'Groep, 6 km in blokken op 3:50–3:55, hr < 172'],
     ['vr', '15 km rustig'],
     ['za', '30 km met 2×4 km met de groep (4:15–4:20), laatste 8 km op 4:00, gels zoals op de marathon'],
   ]],
   [14, '2027-03-08', 100, false, [
-    ['di', '3×3 km op 3:50–3:55, hr < 172, pauze 90 s'],
+    ['di', '3×3 km op 3:50–3:55, hr < 172, pauze 2 min (wandelen mag)'],
     ['do', 'Groep, 6 km in blokken op 3:50–3:55, hr < 172'],
     ['vr', '10 km rustig'],
     ['za', '22 km met 8 km op 4:00, gels zoals op de marathon'],
   ]],
   [15, '2027-03-15', 88, false, [
     ['ma', '10 km rustig + 4×20 s versnellingen'],
-    ['di', '6×1 km op 3:50–3:55, hr < 172, pauze 1 min'],
+    ['di', '6×1 km op 3:50–3:55, hr < 172, pauze 2 min (wandelen mag)'],
     ['wo', '10 km rustig'],
     ['do', '8 km met 3 km op 4:00'],
     ['vr', '6 km rustig + 4×20 s versnellingen, extra koolhydraten'],
