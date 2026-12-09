@@ -1,6 +1,6 @@
 import { formatKm, formatPace } from '@/lib/stafkaart/card-data';
 import { fetchIntervals, type IcuActivity, type IcuWellness } from './intervals';
-import { BLOCK_START, BLOCK_WEEKS, LTHR, PACES, PLAN, RACES, WEEK_TEMPLATE, type PlannedSession, type Race } from './plan';
+import { BLOCK_START, BLOCK_WEEKS, LTHR, PACES, PLAN, POOR_SESSIONS, RACES, WEEK_TEMPLATE, type PlannedSession, type Race } from './plan';
 import {
   addDays,
   blockEnd,
@@ -97,13 +97,14 @@ export type TelemetryDay = {
 
 export type TelemetryWeek = WellnessWeek & { label: string; form: number | null };
 
-export type SessionStatus = 'done' | 'missed' | 'today' | 'upcoming';
+export type SessionStatus = 'done' | 'poor' | 'missed' | 'today' | 'upcoming';
 
 export type WeekCardSession = {
   day: string;
   text: string;
   isRace: boolean;
   result: string | null;
+  note: string | null;
   status: SessionStatus;
 };
 
@@ -389,9 +390,10 @@ export function buildWeekCards(weeks: Map<string, WeekActual>, today: string): W
       sessions: week.sessions.map((session) => {
         const date = sessionDate(week, session);
         const day = actual?.days.get(date);
-        const status: SessionStatus = day ? 'done' : date < today ? 'missed' : date === today ? 'today' : 'upcoming';
+        const note = day ? (POOR_SESSIONS[date] ?? null) : null;
+        const status: SessionStatus = day ? (note ? 'poor' : 'done') : date < today ? 'missed' : date === today ? 'today' : 'upcoming';
         const result = day ? `${day.runs.length > 1 ? `${formatKm(day.km)} km, langste ` : ''}${runSummary(day.main)}` : null;
-        return { day: session.day, text: session.text, isRace: !!session.isRace, result, status };
+        return { day: session.day, text: session.text, isRace: !!session.isRace, result, note, status };
       }),
     };
   });

@@ -1,6 +1,6 @@
 import type { IcuActivity, IcuWellness } from './intervals';
 import { AFTER_TRAINING_MOMENT, DINNER_MOMENT, DINNERS, LONG_RUN_FUEL, STANDARD_DAY, upcomingMeal, type Dinner } from './nutrition';
-import { BLOCK_START, DOUBLES, PACES, PLAN, STRENGTH_LAST_DATE, STRENGTH_TARGET, WEEK_TEMPLATE, type Pace, type Weekday } from './plan';
+import { BLOCK_START, DOUBLES, PACES, PLAN, POOR_SESSIONS, STRENGTH_LAST_DATE, STRENGTH_TARGET, WEEK_TEMPLATE, type Pace, type Weekday } from './plan';
 import { minuteInAmsterdam } from './clock';
 import { addDays, daysBetween, isRun, mondayOf } from './summary';
 import { formatDate } from './view';
@@ -86,12 +86,13 @@ export type FoodToday = {
   longRun: { title: string; steps: FuelStep[] } | null;
 };
 
-export type WeekDayStatus = 'done' | 'missed' | 'today' | 'upcoming';
+export type WeekDayStatus = 'done' | 'poor' | 'missed' | 'today' | 'upcoming';
 
 export type WeekDayRow = {
   plan: DayPlan;
   actual: DayActual | null;
   status: WeekDayStatus;
+  note: string | null;
   isToday: boolean;
 };
 
@@ -376,8 +377,9 @@ export function buildThisWeek(activities: IcuActivity[], today: string): ThisWee
     const date = addDays(monday, index);
     const actual = date <= today ? actualFor(activities, date) : null;
     const hasRun = !!actual && actual.runCount > 0;
-    const status: WeekDayStatus = hasRun ? 'done' : date === today ? 'today' : date < today ? 'missed' : 'upcoming';
-    return { plan: planFor(date), actual, status, isToday: date === today };
+    const note = hasRun ? (POOR_SESSIONS[date] ?? null) : null;
+    const status: WeekDayStatus = hasRun ? (note ? 'poor' : 'done') : date === today ? 'today' : date < today ? 'missed' : 'upcoming';
+    return { plan: planFor(date), actual, status, note, isToday: date === today };
   });
   return {
     rangeLabel: `${formatDate(monday, { day: 'numeric', month: 'short' })} – ${formatDate(addDays(monday, 6), { day: 'numeric', month: 'short' })}`,

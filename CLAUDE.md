@@ -2,7 +2,7 @@
 
 ## Workflow
 - Personal project, single user (the repo owner). Work directly on `main`.
-- Ask before committing or deploying.
+- Commit and push after every change; no need to ask.
 
 ## What this is
 A hub: one Next.js app with one folder per small project. The home page (`src/app/page.tsx`) renders the list in `src/lib/projects.ts`.

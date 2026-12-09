@@ -28,8 +28,14 @@ export type Pace = {
 
 export const BLOCK_START = '2026-12-07';
 export const BLOCK_WEEKS = 15;
-export const LTHR = 170;
+// Schatting: 10 mijl 60:39 liep op gem. 180 bpm, minus raceopslag. Tempo blijft leidend (drempel 3:52–3:58).
+export const LTHR = 175;
 export const STRENGTH_TARGET = 2;
+
+// Eigen oordeel over een gelopen dag. Zonder oordeel telt een gelopen dag als goed.
+export const POOR_SESSIONS: Record<string, string> = {
+  '2026-12-07': 'Kuiten zonder vering, na een paar km gestopt',
+};
 
 export const RACES: Race[] = [
   { date: '2026-12-31', name: '15 km', target: '< 56:00 (3:44/km)' },
@@ -53,7 +59,7 @@ export const WEEK_TEMPLATE: PlannedSession[] = [
   { day: 'ma', text: '13 km rustig + 6×20 s versnellingen' },
   { day: 'di', text: 'Zelf drempel, rustig inlopen, progressief' },
   { day: 'wo', text: '13 km rustig + 6×20 s versnellingen' },
-  { day: 'do', text: 'Groep, 6–10 km in blokken op 3:55–4:00, hr ≤ 165' },
+  { day: 'do', text: 'Groep, 6–10 km in blokken op 3:55–4:00, hr < 175' },
   { day: 'vr', text: '13 km rustig' },
   { day: 'za', text: 'Lange duurloop 26–32 km (groep), gels oefenen' },
   { day: 'zo', text: '13 km rustig' },
@@ -69,12 +75,12 @@ const ROWS: WeekRow[] = [
   ]],
   [2, '2026-12-14', 112, false, [
     ['di', '3×3 km op 3:55, pauze 90 s'],
-    ['do', 'Groep, 8 km in blokken op 3:55–4:00, hr ≤ 165'],
+    ['do', 'Groep, 8 km in blokken op 3:55–4:00, hr < 175'],
     ['za', '27 km rustig'],
   ]],
   [3, '2026-12-21', 113, false, [
     ['di', '3×3 km op 3:52'],
-    ['do', 'Groep, 8 km in blokken op 3:55–4:00, hr ≤ 165 (kerst: alleen)'],
+    ['do', 'Groep, 8 km in blokken op 3:55–4:00, hr < 175 (kerst: alleen)'],
     ['za', '28 km rustig'],
   ]],
   [4, '2026-12-28', 107, true, [
@@ -84,12 +90,12 @@ const ROWS: WeekRow[] = [
   ]],
   [5, '2027-01-04', 117, false, [
     ['di', '2×5 km op 3:55, pauze 2 min'],
-    ['do', 'Groep, 10 km in blokken op 3:55–4:00, hr ≤ 165'],
+    ['do', 'Groep, 10 km in blokken op 3:55–4:00, hr < 175'],
     ['za', '28 km, laatste 5 km op 4:10'],
   ]],
   [6, '2027-01-11', 118, false, [
     ['di', '3×3 km op 3:52'],
-    ['do', 'Groep, 8 km in blokken op 3:55–4:00, hr ≤ 165'],
+    ['do', 'Groep, 8 km in blokken op 3:55–4:00, hr < 175'],
     ['za', '28 km met 3×3 km met de sub-3 groep (4:15–4:20), gels oefenen'],
   ]],
   [7, '2027-01-18', 99, true, [
@@ -100,7 +106,7 @@ const ROWS: WeekRow[] = [
   ]],
   [8, '2027-01-25', 116, false, [
     ['di', '15 km rustig (herstel na de halve)'],
-    ['do', 'Groep, 6 km in blokken op 3:55–4:00, hr ≤ 165'],
+    ['do', 'Groep, 6 km in blokken op 3:55–4:00, hr < 175'],
     ['za', '28–30 km met 3×6 km met de sub-3 groep (4:15–4:20), gels oefenen'],
   ]],
   [9, '2027-02-01', 106, true, [
@@ -111,7 +117,7 @@ const ROWS: WeekRow[] = [
   ]],
   [10, '2027-02-08', 118, false, [
     ['di', '15 km rustig (herstel na de Asselronde)'],
-    ['do', 'Groep, 10 km in blokken op 3:55–4:00, hr ≤ 165'],
+    ['do', 'Groep, 10 km in blokken op 3:55–4:00, hr < 175'],
     ['za', '32 km rustig (groep easy)'],
   ]],
   [11, '2027-02-15', 124, false, [
@@ -163,7 +169,7 @@ export const PLAN: PlanWeek[] = ROWS.map(([number, start, km, isApproximate, ses
   sessions: sessions.map(([day, text, isRace]) => ({ day, text, isRace })),
 }));
 
-export const WEEK_PHILOSOPHY = 'Volume is de motor: vijf dagen rustig op 5:00–5:20, zo langzaam dat er energie overblijft om veel te lopen. Daaromheen twee drempeldagen net onder de drempel: dinsdag alleen op 3:52–3:58, donderdag met de groep op 3:55–4:00, op hartslag gestuurd (≤ 165). Zaterdag is de lange duurloop van 26–32 km: uithouding, gels oefenen, en richting maart steeds meer marathontempo in vermoeide benen. Versnellingen houden de loopstijl soepel, en kracht voor kuiten en heupen houdt het volume blessurevrij. Na de piek van 135 km volgen twee weken taper. Bij twijfel wint volume het van intensiteit.';
+export const WEEK_PHILOSOPHY = 'Volume is de motor: vijf dagen rustig op 5:00–5:20, zo langzaam dat er energie overblijft om veel te lopen. Daaromheen twee drempeldagen net onder de drempel: dinsdag alleen op 3:52–3:58, donderdag met de groep op 3:55–4:00, op hartslag gestuurd (< 175). Zaterdag is de lange duurloop van 26–32 km: uithouding, gels oefenen, en richting maart steeds meer marathontempo in vermoeide benen. Versnellingen houden de loopstijl soepel, en kracht voor kuiten en heupen houdt het volume blessurevrij. Na de piek van 135 km volgen twee weken taper. Bij twijfel wint volume het van intensiteit.';
 
 export const STRENGTH_LAST_DATE = '2027-03-08';
 

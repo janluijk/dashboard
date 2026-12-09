@@ -10,6 +10,7 @@ const STATE_BADGE: Record<WeekCardState, string | null> = {
 
 const STATUS_MARK: Record<SessionStatus, { mark: string; tone: string }> = {
   done: { mark: '✓', tone: 'text-ink' },
+  poor: { mark: '~', tone: 'text-muted' },
   missed: { mark: '✕', tone: 'text-muted' },
   today: { mark: '●', tone: 'text-accent' },
   upcoming: { mark: '', tone: 'text-muted' },
@@ -96,6 +97,7 @@ function Card({ week, strengthTarget, maxKm }: { week: WeekCard; strengthTarget:
                 {session.result ? (
                   <p className="data mt-0.5 text-[11px] text-muted">
                     <span className={status.tone}>{status.mark}</span> {session.result}
+                    {session.note ? ` · ${session.note}` : ''}
                   </p>
                 ) : session.status === 'missed' || session.status === 'today' ? (
                   <p className={`data mt-0.5 text-[11px] ${status.tone}`}>

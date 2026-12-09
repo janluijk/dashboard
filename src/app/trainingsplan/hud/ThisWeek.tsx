@@ -4,6 +4,7 @@ import type { ThisWeek, WeekDayRow, WeekDayStatus } from '@/lib/trainingsplan/to
 
 const STATUS: Record<WeekDayStatus, { mark: string; label: string; tone: string }> = {
   done: { mark: '✓', label: 'gelopen', tone: 'text-ink' },
+  poor: { mark: '~', label: 'matig', tone: 'text-muted' },
   missed: { mark: '✕', label: 'niet gelopen', tone: 'text-muted' },
   today: { mark: '●', label: 'vandaag', tone: 'text-accent' },
   upcoming: { mark: '·', label: 'nog te gaan', tone: 'text-muted' },
@@ -30,6 +31,7 @@ function DayRow({ day, maxKm }: { day: WeekDayRow; maxKm: number }) {
         <span className="data mt-0.5 flex flex-wrap gap-x-3 text-[10px] text-muted">
           {day.plan.strength ? <span className={actual?.hasStrength ? 'text-accent' : ''}>{actual?.hasStrength ? '✓ kracht' : '+ kracht'}</span> : actual?.hasStrength ? <span className="text-accent">✓ kracht</span> : null}
           {day.plan.double ? <span>{day.plan.double.toLowerCase()}</span> : null}
+          {day.note ? <span>~ {day.note}</span> : null}
         </span>
       </span>
       <span className="col-start-2 @2xl:col-start-auto">

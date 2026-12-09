@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { formatKm, formatPace } from '@/lib/stafkaart/card-data';
+import { formatKm } from '@/lib/stafkaart/card-data';
 import type { DayActual, ThisWeek, TodayView, WeekDayRow, WorkoutView } from '@/lib/trainingsplan/today';
 import { NowPanel } from './NowPanel';
 import './zen.css';
@@ -9,26 +9,18 @@ function hasRun(actual: DayActual | null): actual is DayActual {
   return !!actual && actual.runCount > 0;
 }
 
-function runLine(actual: DayActual): string {
-  const pace = actual.secondsPerKm ? `${formatPace(actual.secondsPerKm)}/km` : '–';
-  const hr = actual.averageHr ? `hr ${Math.round(actual.averageHr)}` : 'hr –';
-  return `${formatKm(actual.km)} km · ${pace} · ${hr}`;
-}
-
 function Label({ children, tone = 'muted' }: { children: ReactNode; tone?: 'muted' | 'accent' }) {
   return <p className={`tracked text-[10px] ${tone === 'accent' ? 'text-accent' : 'text-muted'}`}>{children}</p>;
 }
 
-function Tag({ children, isDone = false }: { children: ReactNode; isDone?: boolean }) {
-  return <span className={`tracked border px-2 py-1 text-[9px] ${isDone ? 'border-accent/60 text-accent' : 'border-rule text-muted'}`}>{children}</span>;
+function Tag({ children }: { children: ReactNode }) {
+  return <span className="tracked border border-rule px-2 py-1 text-[9px] text-muted">{children}</span>;
 }
 
-function Workout({ workout, todayRun }: { workout: WorkoutView; todayRun: DayActual | null }) {
-  const { plan, actual } = workout;
+function Workout({ workout }: { workout: WorkoutView }) {
+  const { plan } = workout;
   const pace = plan.paces[0] ?? null;
-  const strengthDone = !!actual?.hasStrength;
   const hasTags = !!plan.double || !!plan.strength;
-  const isTodayRunShownSeparately = workout.heading !== 'Vandaag' && hasRun(todayRun);
   return (
     <section aria-labelledby="zen-workout">
       <Label tone="accent">{workout.heading === 'Vandaag' ? workout.heading : `${workout.heading} · ${plan.label}`}</Label>
@@ -45,18 +37,8 @@ function Workout({ workout, todayRun }: { workout: WorkoutView; todayRun: DayAct
       {hasTags ? (
         <div className="mt-4 flex flex-wrap gap-2">
           {plan.double ? <Tag>{plan.double}</Tag> : null}
-          {plan.strength ? <Tag isDone={strengthDone}>{strengthDone ? '✓ kracht' : '+ kracht'}</Tag> : null}
+          {plan.strength ? <Tag>+ kracht</Tag> : null}
         </div>
-      ) : null}
-      {hasRun(actual) ? (
-        <p className="data mt-5 text-sm text-accent">
-          ✓ Gelopen <span className="text-ink">{runLine(actual)}</span>
-        </p>
-      ) : null}
-      {isTodayRunShownSeparately && todayRun ? (
-        <p className="data mt-5 text-xs text-muted">
-          <span className="text-accent">✓</span> Vandaag gelopen {runLine(todayRun)}
-        </p>
       ) : null}
     </section>
   );
@@ -68,7 +50,7 @@ function dayDotClass(day: WeekDayRow): string {
     return isDone ? 'bg-accent' : 'border border-accent';
   }
   if (isDone) {
-    return 'bg-ink';
+    return day.status === 'poor' ? 'bg-muted' : 'bg-ink';
   }
   return day.status === 'missed' ? 'bg-rule' : 'border border-rule';
 }
@@ -96,7 +78,7 @@ function Week({ week }: { week: ThisWeek }) {
       <ol className="mt-4 grid grid-cols-7">
         {week.days.map((day) => {
           const isDone = hasRun(day.actual);
-          const status = isDone ? `gelopen, ${formatKm(day.actual?.km ?? 0)} km` : day.isToday ? 'vandaag' : day.status === 'missed' ? 'niet gelopen' : 'nog te gaan';
+          const status = isDone ? `${day.status === 'poor' ? 'matig' : 'gelopen'}, ${formatKm(day.actual?.km ?? 0)} km` : day.isToday ? 'vandaag' : day.status === 'missed' ? 'niet gelopen' : 'nog te gaan';
           return (
             <li key={day.plan.date} className="flex flex-col items-center gap-2" aria-label={`${day.plan.label}: ${status}`}>
               <span className={`data text-[11px] uppercase ${day.isToday ? 'text-accent' : 'text-muted'}`}>{day.plan.weekday}</span>
@@ -137,7 +119,7 @@ export function ZenView({ todayLabel, today, week, initialMinute, isUnavailable 
         {isUnavailable ? <p className="data mt-3 text-xs text-accent">Geen verbinding met intervals.icu, alleen het plan.</p> : null}
         <div className="zen-fade mt-8 grid gap-10 sm:mt-14 sm:gap-14">
           <div>
-            <Workout workout={workout} todayRun={todayRun} />
+            <Workout workout={workout} />
             {isTodayDone && tomorrow ? (
               <p className="data mt-3 text-xs text-muted">
                 Morgen · <span className="text-ink">{tomorrow.plan.text}</span>
