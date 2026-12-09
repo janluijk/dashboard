@@ -1,10 +1,10 @@
 import Link from 'next/link';
 import type { CSSProperties, ReactNode } from 'react';
 import { formatKm, formatPace } from '@/lib/stafkaart/card-data';
-import { fetchActivities, fetchWellness, isIntervalsConfigured, type IcuActivity, type IcuWellness } from '@/lib/trainingsplan/intervals';
+import { fetchActivities, fetchEvents, fetchWellness, isIntervalsConfigured, type IcuActivity, type IcuWellness } from '@/lib/trainingsplan/intervals';
 import { BLOCK_START, LTHR, PACES_SOURCE, WEEK_PHILOSOPHY, PLAN, STRENGTH_DAYS, STRENGTH_ROUTINE, STRENGTH_TARGET, WEEK_TEMPLATE } from '@/lib/trainingsplan/plan';
 import { NUTRITION_BASIS } from '@/lib/trainingsplan/nutrition';
-import { addDays, blockEnd, groupByWeek, isRun, marathon, todayInAmsterdam } from '@/lib/trainingsplan/summary';
+import { addDays, blockEnd, groupByWeek, isRun, marathon, mondayOf, todayInAmsterdam } from '@/lib/trainingsplan/summary';
 import {
   buildLoopIndex,
   LOOP_EASY_HR,
@@ -54,6 +54,8 @@ import { SideNav, TabBar } from './hud/SectionNav';
 import { StrengthDays, StrengthRings, StrengthRoutine, type StrengthWeek } from './hud/Strength';
 import { Telemetry } from './hud/Telemetry';
 import { DayList } from './hud/ThisWeek';
+import { WorkoutChecks } from './WorkoutChecks';
+import { buildWorkoutChecks } from '@/lib/trainingsplan/check';
 import { TodayPanels } from './hud/Today';
 import { VolumeChart } from './hud/VolumeChart';
 import { VolumeGauge } from './hud/VolumeGauge';
@@ -568,6 +570,7 @@ async function FullView({ today, activities, wellness, share }: Source) {
   const cards = buildWeekCards(weeks, today);
   const todayView = buildToday(allActivities, wellness ?? [], today, nowMs);
   const thisWeek = buildThisWeek(allActivities, today);
+  const checks = await buildWorkoutChecks((await fetchEvents(mondayOf(today), today)) ?? [], allActivities, today);
   const loop = buildLoopIndex(allActivities, today);
   const ladder = buildPaceLadder();
   const tonight = DINNER_BY_WEEKDAY[todayView.food.weekday];
@@ -632,6 +635,9 @@ async function FullView({ today, activities, wellness, share }: Source) {
                     <Disclosure label="Sessies" className="mt-6">
                       <DayList week={thisWeek} />
                     </Disclosure>
+                    <div className="mt-6">
+                      <WorkoutChecks checks={checks} />
+                    </div>
                   </Panel>
                 </Reveal>
                 <Reveal stagger={1} className="h-full">

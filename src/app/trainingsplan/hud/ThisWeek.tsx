@@ -4,6 +4,7 @@ import type { ThisWeek, WeekDayRow, WeekDayStatus } from '@/lib/trainingsplan/to
 
 const STATUS: Record<WeekDayStatus, { mark: string; label: string; tone: string }> = {
   done: { mark: '✓', label: 'gelopen', tone: 'text-ink' },
+  poor: { mark: '~', label: 'niet goed', tone: 'text-muted' },
   missed: { mark: '✕', label: 'niet gelopen', tone: 'text-muted' },
   today: { mark: '●', label: 'vandaag', tone: 'text-accent' },
   upcoming: { mark: '·', label: 'nog te gaan', tone: 'text-muted' },

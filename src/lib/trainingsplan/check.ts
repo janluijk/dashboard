@@ -1,7 +1,7 @@
 import { distanceLabel, formatKm, formatPace, roundedMeters, type CardLap } from '@/lib/stafkaart/card-data';
 import { loadLaps } from '@/lib/stafkaart/source';
 import type { IcuActivity, IcuEvent, IcuStep } from './intervals';
-import { LTHR } from './plan';
+import { LTHR, SESSION_VERDICTS, type SessionVerdict } from './plan';
 import { isRun } from './summary';
 import { formatDate } from './view';
 
@@ -31,6 +31,7 @@ export type WorkoutCheck = {
   name: string;
   status: CheckStatus;
   items: CheckItem[];
+  verdict: SessionVerdict | null;
 };
 
 type Pace = { start: number; end: number };
@@ -200,6 +201,7 @@ export async function buildWorkoutChecks(events: IcuEvent[], activities: IcuActi
       name: event.name ?? 'Workout',
       status: statusFor(date, today, !!activity),
       items,
+      verdict: isStrength ? null : (SESSION_VERDICTS[date] ?? null),
     };
   });
   return Promise.all(checks);

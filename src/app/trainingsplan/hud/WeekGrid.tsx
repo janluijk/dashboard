@@ -10,6 +10,7 @@ const STATE_BADGE: Record<WeekCardState, string | null> = {
 
 const STATUS_MARK: Record<SessionStatus, { mark: string; tone: string }> = {
   done: { mark: '✓', tone: 'text-ink' },
+  poor: { mark: '~', tone: 'text-muted' },
   missed: { mark: '✕', tone: 'text-muted' },
   today: { mark: '●', tone: 'text-accent' },
   upcoming: { mark: '', tone: 'text-muted' },

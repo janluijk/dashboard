@@ -14,6 +14,9 @@ function Chip({ item }: { item: CheckItem }) {
 
 function StatusDot({ check }: { check: WorkoutCheck }) {
   const hasWarning = check.items.some((item) => item.tone === 'warn');
+  if (check.verdict) {
+    return <span className={`block h-2.5 w-2.5 rounded-full ${check.verdict.isGood ? 'bg-accent' : 'border border-muted'}`} aria-label={check.verdict.isGood ? 'goed genoeg' : 'niet goed'} />;
+  }
   if (check.status === 'done') {
     return <span className={`block h-2.5 w-2.5 rounded-full ${hasWarning ? 'border border-accent bg-accent/30' : 'bg-accent'}`} aria-label={hasWarning ? 'gedaan, met punten' : 'gedaan'} />;
   }
@@ -26,8 +29,8 @@ export function WorkoutChecks({ checks }: { checks: WorkoutCheck[] }) {
     return null;
   }
   return (
-    <section aria-labelledby="zen-checks">
-      <p id="zen-checks" className="tracked text-[10px] text-muted">
+    <section aria-labelledby="week-checks">
+      <p id="week-checks" className="tracked text-[10px] text-muted">
         Afvinken
       </p>
       <ol className="mt-4 space-y-2">
@@ -49,7 +52,12 @@ export function WorkoutChecks({ checks }: { checks: WorkoutCheck[] }) {
                     <Chip key={item.key} item={item} />
                   ))}
                 </div>
-              ) : check.status === 'missed' ? (
+              ) : null}
+              {check.verdict ? (
+                <p className={`data mt-1.5 text-[11px] ${check.verdict.isGood ? 'text-ink' : 'text-muted'}`}>
+                  {check.verdict.isGood ? '✓' : '~'} {check.verdict.note}
+                </p>
+              ) : check.status === 'missed' && check.items.length === 0 ? (
                 <p className="data mt-1 text-[11px] text-muted">niet gedaan</p>
               ) : null}
             </div>

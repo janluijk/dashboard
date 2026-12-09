@@ -1,11 +1,9 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { formatKm, formatPace } from '@/lib/stafkaart/card-data';
-import type { WorkoutCheck } from '@/lib/trainingsplan/check';
 import type { DayActual, ThisWeek, TodayView, WeekDayRow, WorkoutView } from '@/lib/trainingsplan/today';
 import { BuildLine } from './hud/BuildLine';
 import { NowPanel } from './NowPanel';
-import { WorkoutChecks } from './WorkoutChecks';
 import './zen.css';
 
 function hasRun(actual: DayActual | null): actual is DayActual {
@@ -72,7 +70,7 @@ function dayDotClass(day: WeekDayRow): string {
     return isDone ? 'bg-accent' : 'border border-accent';
   }
   if (isDone) {
-    return 'bg-ink';
+    return day.status === 'poor' ? 'bg-muted' : 'bg-ink';
   }
   return day.status === 'missed' ? 'bg-rule' : 'border border-rule';
 }
@@ -122,10 +120,9 @@ type ZenViewProps = {
   week: ThisWeek;
   initialMinute: number;
   isUnavailable: boolean;
-  checks: WorkoutCheck[];
 };
 
-export function ZenView({ todayLabel, today, week, initialMinute, isUnavailable, checks }: ZenViewProps) {
+export function ZenView({ todayLabel, today, week, initialMinute, isUnavailable }: ZenViewProps) {
   const workout = today.workouts.find((candidate) => candidate.isPrimary) ?? today.workouts[0];
   const todayRun = today.workouts.find((candidate) => candidate.heading === 'Vandaag')?.actual ?? null;
   const tomorrow = today.workouts.find((candidate) => candidate.heading === 'Morgen') ?? null;
@@ -151,7 +148,6 @@ export function ZenView({ todayLabel, today, week, initialMinute, isUnavailable,
           </div>
           <NowPanel meals={today.food.meals} fuelNote={today.food.fuelNote} initialMinute={initialMinute} />
           <Week week={week} />
-          <WorkoutChecks checks={checks} />
         </div>
       </div>
     </section>
