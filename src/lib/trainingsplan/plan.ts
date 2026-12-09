@@ -28,7 +28,7 @@ export type Pace = {
 
 export const BLOCK_START = '2026-12-07';
 export const BLOCK_WEEKS = 15;
-// Schatting: 10 mijl 60:39 liep op gem. 180 bpm, minus raceopslag. Drempelsessies: hr < 172 is leidend, tempo 3:50–3:55 is richtlijn.
+// Schatting: 10 mijl 60:39 liep op gem. 180 bpm, minus raceopslag. Drempelsessies: hr < 172 is leidend, tempo 3:52–3:58 is richtlijn.
 export const LTHR = 175;
 // Drempelsessies: hartslag onder deze grens, net onder LTHR.
 export const THRESHOLD_HR_CAP = 172;
@@ -62,7 +62,7 @@ export const PACES_SOURCE = 'Schattingen uit de 10 mijl van 60:39, omgerekend me
 export const PACES: Pace[] = [
   { label: 'Rustig', pace: '5:00–5:20' },
   { label: 'Marathon (MP)', pace: '~4:00 doel; sub-3 groep 4:15–4:20' },
-  { label: 'Drempel, hr < 172', pace: '3:50–3:55' },
+  { label: 'Drempel, hr < 172', pace: '3:52–3:58' },
   { label: 'Halve marathon', pace: '3:47' },
   { label: '15 km', pace: '3:44' },
 ];
@@ -71,7 +71,7 @@ export const WEEK_TEMPLATE: PlannedSession[] = [
   { day: 'ma', text: '13 km rustig + 6×20 s versnellingen' },
   { day: 'di', text: 'Zelf drempel, rustig inlopen, progressief' },
   { day: 'wo', text: '13 km rustig + 6×20 s versnellingen' },
-  { day: 'do', text: 'Groep, 6–10 km in blokken op 3:50–3:55, hr < 172' },
+  { day: 'do', text: 'Groep, 6–10 km in blokken op 3:52–3:58, hr < 172' },
   { day: 'vr', text: '13 km rustig' },
   { day: 'za', text: 'Lange duurloop 26–32 km (groep), gels oefenen' },
   { day: 'zo', text: '13 km rustig' },
@@ -81,82 +81,82 @@ type WeekRow = [number, string, number, boolean, [Weekday, string, boolean?][]];
 
 const ROWS: WeekRow[] = [
   [1, '2026-12-07', 109, false, [
-    ['di', '4×2 km op 3:50–3:55, hr < 172, pauze 2 min (wandelen mag)'],
-    ['do', 'Groep, 6 km in blokken op 3:50–3:55, hr < 172'],
+    ['di', '4×2 km op 3:52–3:58, hr < 172, pauze 2 min (wandelen mag)'],
+    ['do', 'Groep, 6 km in blokken op 3:52–3:58, hr < 172'],
     ['za', '27 km rustig'],
   ]],
   [2, '2026-12-14', 112, false, [
-    ['di', '3×3 km op 3:50–3:55, hr < 172, pauze 2 min (wandelen mag)'],
-    ['do', 'Groep, 8 km in blokken op 3:50–3:55, hr < 172'],
+    ['di', '3×3 km op 3:52–3:58, hr < 172, pauze 2 min (wandelen mag)'],
+    ['do', 'Groep, 8 km in blokken op 3:52–3:58, hr < 172'],
     ['za', '27 km rustig'],
   ]],
   [3, '2026-12-21', 113, false, [
-    ['di', '3×3 km op 3:50–3:55, hr < 172, pauze 2 min (wandelen mag)'],
-    ['do', 'Groep, 8 km in blokken op 3:50–3:55, hr < 172 (kerst: alleen)'],
+    ['di', '3×3 km op 3:52–3:58, hr < 172, pauze 2 min (wandelen mag)'],
+    ['do', 'Groep, 8 km in blokken op 3:52–3:58, hr < 172 (kerst: alleen)'],
     ['za', '28 km rustig'],
   ]],
   [4, '2026-12-28', 107, true, [
-    ['di', '3×2 km op 3:50–3:55, hr < 172, pauze 2 min (wandelen mag)'],
+    ['di', '3×2 km op 3:52–3:58, hr < 172, pauze 2 min (wandelen mag)'],
     ['do', '15 km, < 56:00 (3:44)', true],
     ['za', '26 km rustig'],
   ]],
   [5, '2027-01-04', 117, false, [
-    ['di', '2×5 km op 3:50–3:55, hr < 172, pauze 2 min (wandelen mag)'],
-    ['do', 'Groep, 10 km in blokken op 3:50–3:55, hr < 172'],
+    ['di', '2×5 km op 3:52–3:58, hr < 172, pauze 2 min (wandelen mag)'],
+    ['do', 'Groep, 10 km in blokken op 3:52–3:58, hr < 172'],
     ['za', '28 km, laatste 5 km op 4:10'],
   ]],
   [6, '2027-01-11', 118, false, [
-    ['di', '3×3 km op 3:50–3:55, hr < 172, pauze 2 min (wandelen mag)'],
-    ['do', 'Groep, 8 km in blokken op 3:50–3:55, hr < 172'],
+    ['di', '3×3 km op 3:52–3:58, hr < 172, pauze 2 min (wandelen mag)'],
+    ['do', 'Groep, 8 km in blokken op 3:52–3:58, hr < 172'],
     ['za', '28 km met 3×3 km met de sub-3 groep (4:15–4:20), gels oefenen'],
   ]],
   [7, '2027-01-18', 99, true, [
-    ['di', '3×2 km op 3:50–3:55, hr < 172, pauze 2 min (wandelen mag)'],
+    ['di', '3×2 km op 3:52–3:58, hr < 172, pauze 2 min (wandelen mag)'],
     ['do', '13 km met 5×1 min vlot'],
     ['za', '8 km + versnellingen (groepsblok 3×3 overslaan)'],
     ['zo', 'Halve marathon, < 1:20 (3:47)', true],
   ]],
   [8, '2027-01-25', 116, false, [
     ['di', '15 km rustig (herstel na de halve)'],
-    ['do', 'Groep, 6 km in blokken op 3:50–3:55, hr < 172'],
+    ['do', 'Groep, 6 km in blokken op 3:52–3:58, hr < 172'],
     ['za', '28–30 km met 3×6 km met de sub-3 groep (4:15–4:20), gels oefenen'],
   ]],
   [9, '2027-02-01', 106, true, [
-    ['di', '3×3 km op 3:50–3:55, hr < 172, pauze 2 min (wandelen mag)'],
+    ['di', '3×3 km op 3:52–3:58, hr < 172, pauze 2 min (wandelen mag)'],
     ['do', '13 km rustig'],
     ['za', '8 km + versnellingen'],
     ['zo', 'Asselronde (25 van Apeldoorn), 1:36 (3:50), start 11:30 Loolaan. Optie: marathonsimulatie op 3:58–4:02', true],
   ]],
   [10, '2027-02-08', 118, false, [
     ['di', '15 km rustig (herstel na de Asselronde)'],
-    ['do', 'Groep, 10 km in blokken op 3:50–3:55, hr < 172'],
+    ['do', 'Groep, 10 km in blokken op 3:52–3:58, hr < 172'],
     ['za', '32 km rustig (groep easy)'],
   ]],
   [11, '2027-02-15', 124, false, [
-    ['di', '2×5 km op 3:50–3:55, hr < 172, pauze 2 min (wandelen mag)'],
-    ['do', 'Groep, 6 km in blokken op 3:50–3:55, hr < 172'],
+    ['di', '2×5 km op 3:52–3:58, hr < 172, pauze 2 min (wandelen mag)'],
+    ['do', 'Groep, 6 km in blokken op 3:52–3:58, hr < 172'],
     ['za', '30 km met 5-6-7 km: 5 en 6 met de groep, 7 op 4:00, gels oefenen'],
   ]],
   [12, '2027-02-22', 130, false, [
-    ['di', '3×3 km op 3:50–3:55, hr < 172, pauze 2 min (wandelen mag)'],
-    ['do', 'Groep, 6 km in blokken op 3:50–3:55, hr < 172'],
+    ['di', '3×3 km op 3:52–3:58, hr < 172, pauze 2 min (wandelen mag)'],
+    ['do', 'Groep, 6 km in blokken op 3:52–3:58, hr < 172'],
     ['za', '32 km met 6-8-6 km: 6 en 8 met de groep, laatste 6 op 4:00, gels oefenen'],
   ]],
   [13, '2027-03-01', 135, false, [
-    ['di', '2×5 km op 3:50–3:55, hr < 172, pauze 2 min (wandelen mag)'],
-    ['do', 'Groep, 6 km in blokken op 3:50–3:55, hr < 172'],
+    ['di', '2×5 km op 3:52–3:58, hr < 172, pauze 2 min (wandelen mag)'],
+    ['do', 'Groep, 6 km in blokken op 3:52–3:58, hr < 172'],
     ['vr', '15 km rustig'],
     ['za', '30 km met 2×4 km met de groep (4:15–4:20), laatste 8 km op 4:00, gels zoals op de marathon'],
   ]],
   [14, '2027-03-08', 100, false, [
-    ['di', '3×3 km op 3:50–3:55, hr < 172, pauze 2 min (wandelen mag)'],
-    ['do', 'Groep, 6 km in blokken op 3:50–3:55, hr < 172'],
+    ['di', '3×3 km op 3:52–3:58, hr < 172, pauze 2 min (wandelen mag)'],
+    ['do', 'Groep, 6 km in blokken op 3:52–3:58, hr < 172'],
     ['vr', '10 km rustig'],
     ['za', '22 km met 8 km op 4:00, gels zoals op de marathon'],
   ]],
   [15, '2027-03-15', 88, false, [
     ['ma', '10 km rustig + 4×20 s versnellingen'],
-    ['di', '6×1 km op 3:50–3:55, hr < 172, pauze 2 min (wandelen mag)'],
+    ['di', '6×1 km op 3:52–3:58, hr < 172, pauze 2 min (wandelen mag)'],
     ['wo', '10 km rustig'],
     ['do', '8 km met 3 km op 4:00'],
     ['vr', '6 km rustig + 4×20 s versnellingen, extra koolhydraten'],
@@ -181,7 +181,7 @@ export const PLAN: PlanWeek[] = ROWS.map(([number, start, km, isApproximate, ses
   sessions: sessions.map(([day, text, isRace]) => ({ day, text, isRace })),
 }));
 
-export const WEEK_PHILOSOPHY = 'Volume is de motor: vijf dagen rustig op 5:00–5:20, zo langzaam dat er energie overblijft om veel te lopen. Daaromheen twee drempeldagen net onder de drempel: dinsdag alleen en donderdag met de groep, beide op 3:50–3:55 en op hartslag gestuurd: onder 172, net onder de drempel (LTHR ~175). Loopt de hartslag op, dan gaat het tempo omlaag, niet andersom. Zaterdag is de lange duurloop van 26–32 km: uithouding, gels oefenen, en richting maart steeds meer marathontempo in vermoeide benen. Versnellingen houden de loopstijl soepel, en kracht voor kuiten en heupen houdt het volume blessurevrij. Na de piek van 135 km volgen twee weken taper. Bij twijfel wint volume het van intensiteit.';
+export const WEEK_PHILOSOPHY = 'Volume is de motor: vijf dagen rustig op 5:00–5:20, zo langzaam dat er energie overblijft om veel te lopen. Daaromheen twee drempeldagen net onder de drempel: dinsdag alleen en donderdag met de groep, beide op 3:52–3:58 en op hartslag gestuurd: onder 172, net onder de drempel (LTHR ~175). Loopt de hartslag op, dan gaat het tempo omlaag, niet andersom. Zaterdag is de lange duurloop van 26–32 km: uithouding, gels oefenen, en richting maart steeds meer marathontempo in vermoeide benen. Versnellingen houden de loopstijl soepel, en kracht voor kuiten en heupen houdt het volume blessurevrij. Na de piek van 135 km volgen twee weken taper. Bij twijfel wint volume het van intensiteit.';
 
 export const STRENGTH_LAST_DATE = '2027-03-08';
 
