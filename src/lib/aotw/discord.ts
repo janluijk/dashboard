@@ -51,7 +51,7 @@ async function exchangeCode(code: string, origin: string): Promise<string> {
   return body.access_token;
 }
 
-function avatarUrl(user: DiscordUser, member: DiscordMember): string | null {
+export function avatarUrl(user: DiscordUser, member: DiscordMember): string | null {
   const hasMemberAvatar = !!member.avatar;
   if (hasMemberAvatar) {
     return `https://cdn.discordapp.com/guilds/${guildId()}/users/${user.id}/avatars/${member.avatar}.png?size=128`;

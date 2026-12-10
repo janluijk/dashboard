@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "aotw-draw": {
+      "schedule": "*/15 * * * *",
+      "path": "/api/aotw/tick",
+      "requestMethod": "GET"
+    }
+  }
+}
