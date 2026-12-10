@@ -20,7 +20,37 @@ type PanelSpec = {
   hasZero?: boolean;
   wide?: boolean;
   note: string;
+  good?: (values: number[]) => GoodZone | null;
 };
+
+// Where a value counts as good: shaded in the chart, and the day's value gets a mark.
+type GoodZone = { from: number; to: number; label: string };
+
+function median(values: number[]): number | null {
+  if (values.length === 0) {
+    return null;
+  }
+  const sorted = [...values].sort((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+}
+
+function belowNormal(values: number[]): GoodZone | null {
+  const normal = median(values);
+  return normal === null ? null : { from: -Infinity, to: normal, label: `≤ ${Math.round(normal)}, je normaal` };
+}
+
+function aboveNormal(values: number[]): GoodZone | null {
+  const normal = median(values);
+  return normal === null ? null : { from: normal, to: Infinity, label: `≥ ${Math.round(normal)}, je normaal` };
+}
+
+const GOOD_SLEEP_HOURS = 8;
+const PRODUCTIVE_FORM = { from: -30, to: -10 };
+
+function isGood(zone: GoodZone | null, value: number | null): boolean {
+  return !!zone && value !== null && value >= zone.from && value <= zone.to;
+}
 
 const BLUE = 'var(--hud-blue)';
 const ORANGE = 'var(--accent)';
@@ -28,9 +58,9 @@ const MARGIN = { top: 10, right: 12, bottom: 22, left: 34 };
 const PLOT_HEIGHT = 118;
 
 const PANELS: PanelSpec[] = [
-  { id: 'rhr', title: 'Rust-HR', unit: 'bpm', digits: 0, kind: 'line', series: [{ key: 'restingHr', label: 'rust-hr', color: ORANGE }], note: 'lager is rustiger' },
-  { id: 'hrv', title: 'HRV', unit: 'ms', digits: 0, kind: 'line', series: [{ key: 'hrv', label: 'hrv', color: ORANGE }], note: 'hoger is herstelder' },
-  { id: 'sleep', title: 'Slaap', unit: 'uur', digits: 1, kind: 'bars', series: [{ key: 'sleepHours', label: 'slaap', color: ORANGE }], note: 'per nacht' },
+  { id: 'rhr', title: 'Rust-HR', unit: 'bpm', digits: 0, kind: 'line', series: [{ key: 'restingHr', label: 'rust-hr', color: ORANGE }], note: 'lager is rustiger', good: belowNormal },
+  { id: 'hrv', title: 'HRV', unit: 'ms', digits: 0, kind: 'line', series: [{ key: 'hrv', label: 'hrv', color: ORANGE }], note: 'hoger is herstelder', good: aboveNormal },
+  { id: 'sleep', title: 'Slaap', unit: 'uur', digits: 1, kind: 'bars', series: [{ key: 'sleepHours', label: 'slaap', color: ORANGE }], note: 'per nacht', good: () => ({ from: GOOD_SLEEP_HOURS, to: Infinity, label: `≥ ${GOOD_SLEEP_HOURS} uur` }) },
   {
     id: 'load',
     title: 'Fitheid en vermoeidheid',
@@ -44,7 +74,7 @@ const PANELS: PanelSpec[] = [
     wide: true,
     note: '42 en 7 dagen gewogen belasting',
   },
-  { id: 'form', title: 'Vorm', unit: 'CTL − ATL', digits: 0, kind: 'line', series: [{ key: 'form', label: 'vorm', color: ORANGE }], hasZero: true, note: 'boven nul fris, onder nul vermoeid' },
+  { id: 'form', title: 'Vorm', unit: 'CTL − ATL', digits: 0, kind: 'line', series: [{ key: 'form', label: 'vorm', color: ORANGE }], hasZero: true, note: 'boven nul fris, onder nul vermoeid', good: () => ({ ...PRODUCTIVE_FORM, label: `${PRODUCTIVE_FORM.from} tot ${PRODUCTIVE_FORM.to}, productief` }) },
 ];
 
 function niceStep(span: number): number {
@@ -87,6 +117,12 @@ function Panel({ spec, days, hovered, onHover }: { spec: PanelSpec; days: Teleme
   const activeDay = days[activeIndex];
   const mondays = days.flatMap((day, index) => (new Date(`${day.date}T00:00:00Z`).getUTCDay() === 1 ? [index] : []));
   const labelEvery = width < 420 ? 2 : 1;
+  const zone = spec.good ? spec.good(values) : null;
+  const activeValue = activeDay ? valueOf(activeDay, spec.series[0].key) : null;
+  const isActiveGood = isGood(zone, activeValue);
+  const zoneTop = zone ? y(Math.min(domain.max, zone.to)) : 0;
+  const zoneBottom = zone ? y(Math.max(domain.min, zone.from)) : 0;
+  const hasZone = !!zone && zoneBottom > zoneTop;
 
   const indexFromPointer = (event: PointerEvent<SVGRectElement>) => {
     const box = event.currentTarget.ownerSVGElement?.getBoundingClientRect();
@@ -112,7 +148,10 @@ function Panel({ spec, days, hovered, onHover }: { spec: PanelSpec; days: Teleme
         <p className="hud-label text-accent" title={spec.note}>
           {spec.title}
         </p>
-        <p className={`data text-right text-[10px] ${hovered === null ? 'text-muted' : 'text-ink'}`}>{activeDay?.label ?? '–'}</p>
+        <p className={`data text-right text-[10px] ${hovered === null ? 'text-muted' : 'text-ink'}`}>
+          {isActiveGood ? <span className="mr-2 text-accent">✓ goed</span> : null}
+          {activeDay?.label ?? '–'}
+        </p>
       </div>
       <div className="mt-4 flex flex-wrap items-end gap-x-6 gap-y-2">
         {spec.series.map((series) => {
@@ -144,6 +183,14 @@ function Panel({ spec, days, hovered, onHover }: { spec: PanelSpec; days: Teleme
               </text>
             </g>
           ))}
+          {hasZone && zone ? (
+            <g>
+              <rect x={MARGIN.left} y={zoneTop} width={innerWidth} height={zoneBottom - zoneTop} fill="var(--ink)" fillOpacity={0.05} />
+              <text x={width - MARGIN.right - 4} y={zoneTop + 10} textAnchor="end" fill="var(--muted)" fontSize={9} className="data">
+                goed: {zone.label}
+              </text>
+            </g>
+          ) : null}
           {mondays.map((index, position) =>
             position % labelEvery === 0 ? (
               <text key={days[index].date} x={x(index)} y={base + 15} textAnchor="middle" fill="var(--muted)" fontSize={9} className="data">
@@ -169,7 +216,7 @@ function Panel({ spec, days, hovered, onHover }: { spec: PanelSpec; days: Teleme
                   <path
                     key={day.date}
                     d={`M ${left} ${base} V ${top + radius} Q ${left} ${top} ${left + radius} ${top} H ${left + barWidth - radius} Q ${left + barWidth} ${top} ${left + barWidth} ${top + radius} V ${base} Z`}
-                    fill={spec.series[0].color}
+                    fill={isGood(zone, value) ? spec.series[0].color : 'var(--muted)'}
                     opacity={hovered === null || hovered === index ? 0.9 : 0.35}
                     className="hud-grow"
                     style={{ ['--i' as string]: index }}
