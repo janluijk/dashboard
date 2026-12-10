@@ -82,7 +82,7 @@ type WeekRow = [number, string, number, boolean, [Weekday, string, boolean?][]];
 const ROWS: WeekRow[] = [
   [1, '2026-12-07', 109, false, [
     ['di', '4×2 km op 3:52–3:58, hr < 172, pauze 2 min (wandelen mag)'],
-    ['do', 'Groep, 6 km in blokken op 3:52–3:58, hr < 172'],
+    ['do', 'Groep, 8 km in blokken op 3:52–3:58, hr < 172 (was 6, zaterdag zonder tempo)'],
     ['za', '27 km rustig'],
   ]],
   [2, '2026-12-14', 112, false, [
