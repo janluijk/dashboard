@@ -174,6 +174,11 @@ function Panel({ spec, days, hovered, onHover }: { spec: PanelSpec; days: Teleme
               <stop offset="0%" stopColor="#fc4c02" stopOpacity={0.22} />
               <stop offset="100%" stopColor="#fc4c02" stopOpacity={0} />
             </linearGradient>
+            {hasZone ? (
+              <clipPath id={`good-${spec.id}`}>
+                <rect x={0} y={zoneTop} width={width} height={zoneBottom - zoneTop} />
+              </clipPath>
+            ) : null}
           </defs>
           {domain.ticks.map((tick) => (
             <g key={tick}>
@@ -241,24 +246,38 @@ function Panel({ spec, days, hovered, onHover }: { spec: PanelSpec; days: Teleme
                       .curve(curveMonotoneX)(points)
                   : null;
                 const last = [...points].reverse().find((point) => point[1] !== null);
+                // With a good zone the line is grey and turns orange where it runs through the zone.
+                const isZoned = isSingle && hasZone;
+                const colorOf = (value: number | null) => (!isZoned || isGood(zone, value) ? series.color : 'var(--muted)');
+                const goodClip = isZoned ? `url(#good-${spec.id})` : undefined;
+                const drawLine = (stroke: string, clipPath?: string) => (
+                  <path
+                    d={path ?? ''}
+                    pathLength={1}
+                    fill="none"
+                    stroke={stroke}
+                    strokeWidth={2}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="hud-draw"
+                    clipPath={clipPath}
+                    style={{ ['--d' as string]: seriesIndex * 250 }}
+                  />
+                );
                 return (
                   <g key={series.key}>
-                    {wash ? <path d={wash} fill={`url(#wash-${spec.id})`} className="hud-fade" /> : null}
-                    <path
-                      d={path ?? ''}
-                      pathLength={1}
-                      fill="none"
-                      stroke={series.color}
-                      strokeWidth={2}
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      className="hud-draw"
-                      style={{ ['--d' as string]: seriesIndex * 250 }}
-                    />
+                    {wash ? <path d={wash} fill={`url(#wash-${spec.id})`} clipPath={goodClip} className="hud-fade" /> : null}
+                    {isZoned ? drawLine('var(--muted)') : null}
+                    {drawLine(series.color, goodClip)}
+                    {isZoned
+                      ? points.map((point, index) =>
+                          point[1] === null ? null : <circle key={days[index].date} cx={point[0]} cy={y(point[1])} r={2.5} fill={colorOf(point[1])} className="hud-fade" />,
+                        )
+                      : null}
                     {last && hovered === null ? (
                       <g>
-                        <circle cx={last[0]} cy={y(last[1] ?? 0)} r={9} fill={series.color} opacity={0.25} className="hud-pulse-svg" />
-                        <circle cx={last[0]} cy={y(last[1] ?? 0)} r={4} fill={series.color} stroke="var(--paper)" strokeWidth={2} />
+                        <circle cx={last[0]} cy={y(last[1] ?? 0)} r={9} fill={colorOf(last[1])} opacity={0.25} className="hud-pulse-svg" />
+                        <circle cx={last[0]} cy={y(last[1] ?? 0)} r={4} fill={colorOf(last[1])} stroke="var(--paper)" strokeWidth={2} />
                       </g>
                     ) : null}
                   </g>
@@ -272,7 +291,8 @@ function Panel({ spec, days, hovered, onHover }: { spec: PanelSpec; days: Teleme
                 ? null
                 : spec.series.map((series) => {
                     const value = valueOf(days[hovered], series.key);
-                    return value === null ? null : <circle key={series.key} cx={x(hovered)} cy={y(value)} r={4} fill={series.color} stroke="var(--paper)" strokeWidth={2} />;
+                    const fill = spec.series.length === 1 && hasZone && !isGood(zone, value) ? 'var(--muted)' : series.color;
+                    return value === null ? null : <circle key={series.key} cx={x(hovered)} cy={y(value)} r={4} fill={fill} stroke="var(--paper)" strokeWidth={2} />;
                   })}
             </g>
           )}
