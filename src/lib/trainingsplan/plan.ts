@@ -194,8 +194,9 @@ export const CALF_GOAL = {
 };
 
 export const STRENGTH_ROUTINE: string[] = [
-  'Calf raise, gebogen knie (soleus): 3×10–12, zwaar',
-  'Calf raise, gestrekte knie: 3×10–12, zwaar',
+  'Calf raise op één been, gestrekte knie: 3×max, +1 rep per sessie tot 25',
+  'Calf raise op één been, gebogen knie (soleus): 3×max, +1 rep per sessie tot 25',
+  'Calf raise zwaar, 1× per week in de sportschool: 3×10–12',
   'Split squat: 3×8 per been',
   'Glute bridge of hip thrust: 3×8–10',
   'Roemeense deadlift (RDL): 3×8',
