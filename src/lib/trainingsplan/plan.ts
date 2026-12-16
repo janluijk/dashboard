@@ -187,6 +187,12 @@ export const STRENGTH_LAST_DATE = '2027-03-08';
 
 export const STRENGTH_DAYS = 'za of zo (na de lange duurloop) en ma, sportschool';
 
+export const CALF_GOAL = {
+  reps: 25,
+  test: 'Calf raise op één been, gestrekte knie, lichaamsgewicht, volledige range, per been',
+  why: 'Kuitcapaciteit voor de marathon; links moet gelijk zijn aan rechts.',
+};
+
 export const STRENGTH_ROUTINE: string[] = [
   'Calf raise, gebogen knie (soleus): 3×10–12, zwaar',
   'Calf raise, gestrekte knie: 3×10–12, zwaar',

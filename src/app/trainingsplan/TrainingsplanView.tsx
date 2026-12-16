@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type { CSSProperties, ReactNode } from 'react';
 import { formatKm, formatPace } from '@/lib/stafkaart/card-data';
 import { fetchActivities, fetchEvents, fetchWellness, isIntervalsConfigured, type IcuActivity, type IcuWellness } from '@/lib/trainingsplan/intervals';
-import { BLOCK_START, LTHR, PACES_SOURCE, WEEK_PHILOSOPHY, PLAN, STRENGTH_DAYS, STRENGTH_ROUTINE, STRENGTH_TARGET, WEEK_TEMPLATE } from '@/lib/trainingsplan/plan';
+import { BLOCK_START, LTHR, PACES_SOURCE, WEEK_PHILOSOPHY, PLAN, CALF_GOAL, STRENGTH_DAYS, STRENGTH_ROUTINE, STRENGTH_TARGET, WEEK_TEMPLATE } from '@/lib/trainingsplan/plan';
 import { NUTRITION_BASIS } from '@/lib/trainingsplan/nutrition';
 import { addDays, blockEnd, groupByWeek, isRun, marathon, mondayOf, todayInAmsterdam } from '@/lib/trainingsplan/summary';
 import {
@@ -745,6 +745,13 @@ async function FullView({ today, activities, wellness, share }: Source) {
                 <PanelHead label="Routine" />
                 <div className="mt-8">
                   <StrengthRoutine routine={STRENGTH_ROUTINE} />
+                </div>
+                <div className="mt-8 flex items-baseline gap-4 border-t border-line pt-6">
+                  <span className="data text-[28px] leading-none text-accent">{CALF_GOAL.reps}</span>
+                  <span className="text-[15px] leading-snug text-ink">
+                    {CALF_GOAL.test}
+                    <span className="block text-[13px] text-muted">{CALF_GOAL.why}</span>
+                  </span>
                 </div>
               </Panel>
             </Reveal>
