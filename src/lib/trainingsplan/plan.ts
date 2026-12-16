@@ -185,7 +185,7 @@ export const WEEK_PHILOSOPHY = 'Volume is de motor: vijf dagen rustig op 5:00–
 
 export const STRENGTH_LAST_DATE = '2027-03-08';
 
-export const STRENGTH_DAYS = 'za of zo (na de lange duurloop) en ma, sportschool';
+export const STRENGTH_DAYS = 'za of zo (na de lange duurloop) en ma, thuis of waar je bent, ~20 min, geen materiaal';
 
 export const CALF_GOAL = {
   reps: 25,
@@ -196,9 +196,8 @@ export const CALF_GOAL = {
 export const STRENGTH_ROUTINE: string[] = [
   'Calf raise op één been, gestrekte knie: 3×max, +1 rep per sessie tot 25',
   'Calf raise op één been, gebogen knie (soleus): 3×max, +1 rep per sessie tot 25',
-  'Calf raise zwaar, 1× per week in de sportschool: 3×10–12',
-  'Split squat: 3×8 per been',
-  'Glute bridge of hip thrust: 3×8–10',
-  'Roemeense deadlift (RDL): 3×8',
+  'Split squat: 3×12 per been',
+  'Glute bridge op één been: 3×12 per been',
+  'RDL op één been: 3×10 per been',
   'Side plank: 2×30 s per kant',
 ];

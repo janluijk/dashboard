@@ -146,7 +146,7 @@ function strengthFor(weekday: Weekday, isRace: boolean, date: string | null): st
     return null;
   }
   if (weekday === 'ma') {
-    return 'Kracht, sportschool';
+    return 'Kracht, ~20 min';
   }
   const isWeekend = weekday === 'za' || weekday === 'zo';
   return isWeekend ? 'Kracht, za of zo na de lange duurloop' : null;
