@@ -28,7 +28,7 @@ A hub: one Next.js app with one folder per small project. The home page (`src/ap
 
 ## Hardlopen
 - `content/hardlopen.md` is the owner's running notebook; `src/lib/hardlopen/notebook.ts` parses it, `src/app/hardlopen/page.tsx` renders it.
-- A claim is a `## S<n> Title` section starting with `- Status:` (open, gesteund, verworpen), `- Zekerheid:`, `- Sinds:`, `- Herzien:` lines, then `### Stelling`, `### Voorspelling`, `### Falsificatie`, `### Waarnemingen`. Other `##` sections render as appendices. HTML comments are ignored; the template sits in one.
+- A claim is a `## Title` section whose first line is `- Status:` (open, gesteund, verworpen), then the claim text and an optional `### Ondervinding`. Other `##` sections (Revisies) render collapsed at the bottom. HTML comments are ignored; the template sits in one.
 - Write the owner's views as given. Do not correct or soften them; only fix form. Rejected claims stay in the document. Log every change under `## Revisies`.
 
 ## Album van de week
