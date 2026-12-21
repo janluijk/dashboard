@@ -7,7 +7,7 @@ Elke pagina met een eigen repo is een Next.js-"zone": eigen Vercel-project, `bas
 1. Zone: `basePath: '/<pad>'` in `next.config.ts`. Alle links binnen de zone met `next/link`; naar de hub of een andere zone met een gewone `<a href="/">`.
 2. Hub: regel in `ZONES` (`src/lib/zones.ts`), bv. `{ path: '/recepten', envVar: 'RECEPTEN_ZONE_URL' }`, en een tegel in `src/lib/projects.ts` met `isZone: true`.
 3. Vercel, hubproject: env var (bv. `RECEPTEN_ZONE_URL=https://recepten-janluijk.vercel.app`), daarna **redeploy** van de hub. Rewrites worden bij de build vastgelegd.
-4. Zone-project: Deployment Protection uit (anders faalt de rewrite), en dezelfde `SESSION_SECRET` en `ALLOWED_STRAVA_ATHLETE_IDS` als de hub.
+4. Zone-project: Deployment Protection alleen op previews (`ssoProtection.deploymentType = preview`; op productie faalt de rewrite), en dezelfde `SESSION_SECRET` en `ALLOWED_STRAVA_ATHLETE_IDS` als de hub.
 
 Ontbreekt de env var, dan geen rewrite: het pad geeft een 404 in de hub en de tegel staat op "binnenkort".
 

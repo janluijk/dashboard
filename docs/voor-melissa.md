@@ -20,6 +20,7 @@ Jans persoonlijke "hub": één Next.js-app op Vercel met een paar kleine project
 - De hub is de centrale site. Nieuwe pagina's krijgen een eigen repo en Vercel-project met `basePath` = het pad; `ZONES` in `src/lib/zones.ts` zet de rewrites. Eerste zone: `/todo` (repo `todo`).
 - Eén login: de Strava-sessie van de hub (cookie `dashboard_session`) gaat mee naar elke zone; de zone controleert de JWT met dezelfde `SESSION_SECRET` en `ALLOWED_STRAVA_ATHLETE_IDS`. Hoe: `docs/zones.md`.
 - Na het zetten of wijzigen van een `*_ZONE_URL` moet de hub opnieuw deployen.
+- `/todo` is live (2026-12-21): `TODO_ZONE_URL` in hubproject `dashboard` wijst naar `https://todo-rho-ten-19.vercel.app`; project `todo` heeft Deployment Protection alleen op previews, en dezelfde `SESSION_SECRET` en `ALLOWED_STRAVA_ATHLETE_IDS` (Production). Zonder sessie stuurt `/todo` door naar de Strava-login van de hub; `/todo/api/gezond` antwoordt zonder login. Nieuw gedeeld `SESSION_SECRET` voor beide: `scripts/deel-sessie.sh` in de todo-repo (logt Jan en de albumvrienden één keer uit). Verandert de allowlist, zet hem dan in beide projecten en deploy beide opnieuw.
 - `/ide` praat nooit vanaf Vercel met de pc: de browser vraagt `<IDE_URL>/health` op (zonder Origin-header, dus de IDE-beveiliging blijft ongewijzigd). Alleen `https://…ts.net` wordt geaccepteerd. Geen iframe: de IDE opent in een eigen tab `melissa-ide`. Plek voor de lichte Melissa staat klaar in de "pc staat uit"-toestand.
 
 ## Onderwerpen en feiten die nu kloppen
