@@ -11,11 +11,11 @@ A hub: one Next.js app with one folder per small project. The home page (`src/ap
 1. Add an entry to `PROJECTS` in `src/lib/projects.ts` (`isLive: false` until it works).
 2. Create `src/app/<slug>/page.tsx`. A project may have its own look; the shared tokens (paper, paper-deep, ink, muted, rule, accent, surface, surface-strong, line; fonts sans, serif, mono; `.serif`, `.tracked`, `.data`, `.pill`, `.fx-rise`, `.fx-glow`) are in `src/app/globals.css`. House style: dark, Strava orange (#fc4c02) as the only accent, soft and lively: Instrument Sans for UI, STIX Two Text for titles and long reads, IBM Plex Mono for numbers; rounded cards on translucent surfaces (`rounded-3xl border-line bg-surface`), pill buttons, a soft orange glow, short rise-in animations, hover lifts. Little text. Long-form pages wrap their content in `.article` (serif, rounded tables with an orange rule under the header). The trainingsplan keeps its own HUD look (`hud.css`).
 3. Private project: start the page with `getCurrentUser()` and render `<LoginScreen next="/<slug>" />` when there is no user. API routes guard with `requireUser().catch(() => null)` and return 401.
-4. `npm run build` must finish without errors or warnings.
+4. `npm run build` must finish without errors or warnings; `npm test` runs `tests/`.
 
 ## Stack
 - Next.js 16 (App Router) + React 19, Drizzle ORM + Postgres, Tailwind CSS v4.
-- JWT session cookie (jose); Strava OAuth for login only (`src/lib/strava`). Run data comes from intervals.icu (`src/lib/trainingsplan/intervals.ts`, `INTERVALS_API_KEY` + `INTERVALS_ATHLETE_ID`, Basic auth `API_KEY:<key>`).
+- JWT session cookie (jose); Strava OAuth for login only (`src/lib/strava`). Only athletes in `ALLOWED_STRAVA_ATHLETE_IDS` (comma separated, `src/lib/auth/allowlist.ts`) get in; unset means nobody. The callback refuses others before storing anything and sends them to `/geweigerd` (shows their Strava id). The session JWT carries `athleteId`; `getCurrentUser` re-checks the allowlist on every request. Run data comes from intervals.icu (`src/lib/trainingsplan/intervals.ts`, `INTERVALS_API_KEY` + `INTERVALS_ATHLETE_ID`, Basic auth `API_KEY:<key>`).
 - Schema in `src/lib/db/schema.ts` holds only `users`. The Neon database still has the tables of the removed dashboard features (activities, todos, albums, segments, ...). `npm run db:push` will offer to drop them; decide consciously.
 
 ## Stafkaart

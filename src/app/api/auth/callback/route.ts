@@ -5,6 +5,7 @@ import { db } from '@/lib/db/client';
 import { users } from '@/lib/db/schema';
 import { sql } from 'drizzle-orm';
 import { NEXT_COOKIE, safeNextPath } from '@/lib/auth/next-path';
+import { DENIED_COOKIE, isAllowedAthlete } from '@/lib/auth/allowlist';
 
 const STATE_COOKIE = 'dashboard_oauth_state';
 
@@ -39,6 +40,25 @@ export async function GET(req: NextRequest) {
     return NextResponse.redirect(home);
   }
 
+  // Refuse before anything is stored: no user row, no tokens, no session.
+  const athleteId = token.athlete?.id;
+  const isAllowed = isAllowedAthlete(athleteId);
+  if (!isAllowed) {
+    console.warn('Login refused for Strava athlete', athleteId);
+    const denied = NextResponse.redirect(new URL('/geweigerd', req.url));
+    denied.cookies.delete(STATE_COOKIE);
+    denied.cookies.delete(NEXT_COOKIE);
+    denied.cookies.delete(SESSION_COOKIE);
+    denied.cookies.set(DENIED_COOKIE, String(athleteId ?? ''), {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
+      path: '/geweigerd',
+      maxAge: 60 * 10,
+    });
+    return denied;
+  }
+
   const avatarUrl = token.athlete.profile_medium || token.athlete.profile || null;
   const tokenExpiresAt = new Date(token.expires_at * 1000);
 
@@ -67,7 +87,7 @@ export async function GET(req: NextRequest) {
     })
     .returning({ id: users.id });
 
-  const sessionToken = await createSessionToken({ userId: row.id });
+  const sessionToken = await createSessionToken({ userId: row.id, athleteId: token.athlete.id });
   const next = new URL(safeNextPath(req.cookies.get(NEXT_COOKIE)?.value), req.url);
 
   const res = NextResponse.redirect(next);
