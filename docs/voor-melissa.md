@@ -1,6 +1,6 @@
 # Dashboard: wat het over Jan bijhoudt
 
-Voor Melissa en haar werkers. Stand: 2026-12-20. Repo: `~/programming/dashboard`.
+Voor Melissa en haar werkers. Stand: 2026-12-21. Repo: `~/programming/dashboard`.
 
 ## Wat het is
 
@@ -13,6 +13,14 @@ Jans persoonlijke "hub": één Next.js-app op Vercel met een paar kleine project
 | `/hardlopen` | Zijn "notitieboek": opvattingen (claims) over sneller worden, met status en eigen ervaring | `content/hardlopen.md` |
 | `/stafkaart` | Tabel van één run (rondes of km-splits met tijd, tempo, eind-hartslag) als plaatje voor Strava | `src/lib/stafkaart/*` |
 | `/album` | Album van de week met vijf vrienden, Discord-bot, cijfers | Postgres schema `aotw` |
+| `/todo` | To-do met dagplanning: eigen repo en Vercel-project (zone), de hub stuurt `/todo/*` door | `src/lib/zones.ts`, env `TODO_ZONE_URL` |
+| `/ide` | Kijkt vanuit de browser of de IDE op de pc bereikbaar is (Tailscale) en opent hem; anders "pc staat uit" | `src/app/ide/*`, env `IDE_URL` |
+
+### Hub met zones (sinds 2026-12-21)
+- De hub is de centrale site. Nieuwe pagina's krijgen een eigen repo en Vercel-project met `basePath` = het pad; `ZONES` in `src/lib/zones.ts` zet de rewrites. Eerste zone: `/todo` (repo `todo`).
+- Eén login: de Strava-sessie van de hub (cookie `dashboard_session`) gaat mee naar elke zone; de zone controleert de JWT met dezelfde `SESSION_SECRET` en `ALLOWED_STRAVA_ATHLETE_IDS`. Hoe: `docs/zones.md`.
+- Na het zetten of wijzigen van een `*_ZONE_URL` moet de hub opnieuw deployen.
+- `/ide` praat nooit vanaf Vercel met de pc: de browser vraagt `<IDE_URL>/health` op (zonder Origin-header, dus de IDE-beveiliging blijft ongewijzigd). Alleen `https://…ts.net` wordt geaccepteerd. Geen iframe: de IDE opent in een eigen tab `melissa-ide`. Plek voor de lichte Melissa staat klaar in de "pc staat uit"-toestand.
 
 ## Onderwerpen en feiten die nu kloppen
 
@@ -63,7 +71,7 @@ Jans persoonlijke "hub": één Next.js-app op Vercel met een paar kleine project
 
 ## Trefwoorden die naar dit project wijzen
 
-hardlopen, rennen, run, rondje, rondjes, duurloop, lange duurloop, drempel, threshold, intervallen, blokken, versnellingen, tempo, pace, hartslag, hr-band, LTHR, km, volume, weekvolume, marathon, halve marathon, 15 km, 10 mijl, 3 km, Asselronde, Apeldoorn, wedstrijd, PR, groep, sub-3, gels, taper, kuiten, kuit, calf raise(s), soleus, reps, kracht, krachttraining, split squat, glute bridge, RDL, side plank, blessure, herstel, HRV, rusthartslag, slaap, eetplan, kwark, havermout, intervals.icu, Strava, stafkaart, trainingsplan, afvinken, album van de week, AOTW, Discord-bot.
+hub, to-do, todo, IDE op afstand, pc staat uit, hardlopen, rennen, run, rondje, rondjes, duurloop, lange duurloop, drempel, threshold, intervallen, blokken, versnellingen, tempo, pace, hartslag, hr-band, LTHR, km, volume, weekvolume, marathon, halve marathon, 15 km, 10 mijl, 3 km, Asselronde, Apeldoorn, wedstrijd, PR, groep, sub-3, gels, taper, kuiten, kuit, calf raise(s), soleus, reps, kracht, krachttraining, split squat, glute bridge, RDL, side plank, blessure, herstel, HRV, rusthartslag, slaap, eetplan, kwark, havermout, intervals.icu, Strava, stafkaart, trainingsplan, afvinken, album van de week, AOTW, Discord-bot.
 
 Voorbeelduitspraken:
 - "Vandaag 18 reps in plaats van 17": calf-raise-opbouw (+1 per sessie tot 25), kracht.

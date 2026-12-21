@@ -40,3 +40,7 @@ A hub: one Next.js app with one folder per small project. The home page (`src/ap
 - The weekly draw (`src/lib/aotw/draw.ts`, ported from the bot): pick a person who has not had a turn this round, then their oldest album; freeze the previous album's scores in the pick's `summary_json`; announce summary + album with Discord nonces. The Vercel schedule `aotw-draw` (vercel.json, every 15 min, Hobby jitter up to 15 min) calls `/api/aotw/tick` with `CRON_SECRET`; every bot command also runs it. Only `AOTW_GUILD_ID` is drawn.
 - Every write to a guild's queue or picks first locks its row (`SELECT ... FROM aotw.guilds WHERE id=... FOR UPDATE`); ratings take `FOR SHARE`. Delivery holds an advisory lock.
 - Covers and links: Spotify search API when `SPOTIFY_CLIENT_*` is set, otherwise an iTunes cover and a Spotify search link; cached for a week.
+
+## Zones and /ide
+- Multi-zones: `ZONES` in `src/lib/zones.ts` (path + env var holding the deployment URL); `next.config.ts` rewrites `/<path>` and `/<path>/*` there. Unset env var = no rewrite. Rewrites only change after a redeploy. Tile in `projects.ts` with `isZone: true` (plain `<a>`, live once the env var is set). Zone access and session check: `docs/zones.md`.
+- `/ide`: `IDE_URL` (or `NEXT_PUBLIC_IDE_URL`) must be `https://<pc>.<tailnet>.ts.net` (`src/lib/ide.ts`, otherwise ignored), shown only after login. The browser does a `no-cors` GET of `/health` (no Origin header, the IDE's checks stay as they are). No iframe. Never weaken the IDE's access (Tailscale Serve, never Funnel).

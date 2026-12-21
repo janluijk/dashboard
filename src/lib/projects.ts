@@ -4,9 +4,26 @@ export type Project = {
   description: string;
   isPrivate: boolean;
   isLive: boolean;
+  /** Served by another deployment (src/lib/zones.ts): plain <a>, live only when its env var is set. */
+  isZone?: boolean;
 };
 
 export const PROJECTS: Project[] = [
+  {
+    slug: 'todo',
+    title: 'To-do',
+    description: 'Vandaag, op volgorde. De rest staat op later.',
+    isPrivate: true,
+    isLive: true,
+    isZone: true,
+  },
+  {
+    slug: 'ide',
+    title: 'IDE',
+    description: 'Melissa en de werkers op je pc, als die aanstaat.',
+    isPrivate: true,
+    isLive: true,
+  },
   {
     slug: 'stafkaart',
     title: 'Stafkaart',
