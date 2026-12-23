@@ -18,6 +18,14 @@ export const PROJECTS: Project[] = [
     isZone: true,
   },
   {
+    slug: 'inrichting',
+    title: 'Inrichting',
+    description: 'Woonkamer en zolder in 3D, op maat.',
+    isPrivate: true,
+    isLive: true,
+    isZone: true,
+  },
+  {
     slug: 'ide',
     title: 'IDE',
     description: 'Melissa en de werkers op je pc, als die aanstaat.',

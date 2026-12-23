@@ -12,7 +12,10 @@ export type Zone = {
   envVar: string;
 };
 
-export const ZONES: Zone[] = [{ path: '/todo', envVar: 'TODO_ZONE_URL' }];
+export const ZONES: Zone[] = [
+  { path: '/todo', envVar: 'TODO_ZONE_URL' },
+  { path: '/inrichting', envVar: 'INRICHTING_ZONE_URL' },
+];
 
 export type Rewrite = { source: string; destination: string };
 
