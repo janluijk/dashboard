@@ -31,6 +31,9 @@ A hub: one Next.js app with one folder per small project. The home page (`src/ap
 - A claim is a `## Title` section whose first line is `- Status:` (open, gesteund, verworpen), then the claim text and an optional `### Ondervinding`. Other `##` sections (Revisies) render collapsed at the bottom. HTML comments are ignored; the template sits in one.
 - Write the owner's views as given. Do not correct or soften them; only fix form. Rejected claims stay in the document. Log every change under `## Revisies`.
 
+## Blessure
+- `content/blessure.md` is the log and handover of the owner's left-calf injury (since late Nov 2026): agreed pain scale, run rules, timeline, tests, hypotheses, current plan. Read its handover section first when the owner talks about the injury, and update the timeline and plan after each reported run (commit and push).
+
 ## Album van de week
 - `/album` is for five friends: Discord OAuth login (`src/lib/aotw/session.ts`, cookie `aotw_session`), only members of the Discord server `AOTW_GUILD_ID` get in. Locally, `AOTW_DEV_LOGIN=1` in `next dev` shows a "play as" switch on the login screen.
 - Extra look on top of the house style: cover backdrop, record sleeve, score bars (`src/app/album/album.css`).
