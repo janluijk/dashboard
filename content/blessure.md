@@ -1,11 +1,12 @@
 # Blessure linkerkuit (december 2026)
 
-Logboek en overdracht van de kuitklacht links. Bijgewerkt: 2026-12-25.
+Logboek en overdracht van de kuitklacht links. Bijgewerkt: 2026-12-26.
 
 ## Overdracht voor een volgende sessie
 
 - **Waar we staan:** de klacht herstelt langzaam. Hardlopen gaat weer, rustig, met lichte pijn die niet oploopt. Na een half uur tot een uur na een run is alles weer rustig.
-- **Volgende stap:** 2026-12-26 4 km in één stuk, rustig en met een korte pas. Alleen als de basis 's ochtends 0–1 is en niet hoger dan de dag ervoor. Het stoppen afbouwen met 2–3 min schuifeljoggen, daarna wandelen. Een workout in intervals.icu staat er nog niet voor; vraag of die erbij moet.
+- **Volgende stap:** 12-25 en 12-26 waren twee loopdagen achter elkaar, en 12-26 ging over de grens (5 km gelopen terwijl de eigenaar na ~3 km wilde stoppen). Advies voor 12-27: rustdag met krachttraining. Ervaring van de eigenaar: krachttraining maakt het hardlopen een halve tot hele dag later prettiger. Daarna terug naar 4 km, alleen bij een basis van 0–1 's ochtends, en echt stoppen bij een 4. Pas als dat 2× goed gaat naar dagelijks.
+- **Duidelijke stopgrens (de eigenaar twijfelt wanneer het te veel is):** stoppen zodra de gedachte "ik wil stoppen" komt of de pijn tijdens het lopen blijft stijgen in plaats van stabiel te blijven. Achteraf te veel: de basis is de volgende ochtend hoger.
 - **Vraag na elke run:** pijn tijdens het rennen, de piek na het stoppen of in wandelpauzes, na 10 min, en de basis de volgende ochtend.
 - **De eigenaar gaat niet naar fysio of huisarts** (geld). De eigenaar rapporteert hier en wil het samen bijhouden. Wijs één keer op de huisarts (gratis, geen eigen risico) als het na 2–3 weken niet duidelijk beter is, of bij een alarmsignaal. Niet blijven aandringen.
 - **Wensen van de eigenaar:** zo snel mogelijk weer dagelijks rustig lopen; tempo en snelheid mogen tot eind februari wachten. Opvoeren op signalen, terugschroeven bij verslechtering.
@@ -66,6 +67,7 @@ Logboek en overdracht van de kuitklacht links. Bijgewerkt: 2026-12-25.
 | 12-22 | Fietstest binnen, half gedaan (blokken zwaar): geen klachten, geen piek. 30 min later een 2, en de hamstring links. |
 | 12-23 | 2,8 km in 6:17/km. Basis overdag 1–2. Rennen 2,5 → 3–3,5 na 400 m, stabiel. Na het stoppen 3–3,5. Verspringt: scheen, achilles, hamstring, vooral kuit. Afzetten lokt het uit, ook op de trap. Hard hinkelen gaat, daarna na ~5 min 1,5 → 2,5. Krachttraining lokt niets meer uit. |
 | 12-24 | Niet nuchter: duizend zachte naaldjes, "slaperig", diep binnenin, op 1/3 tot 1/2 onder de knie, als een schijf, straalt uit. Tiktest: niets. Voeten normaal. Slump links en rechts: alleen stijfheid aan beide kanten, geen bekend gevoel; later misschien iets meer. Nuchter is die plek niet te voelen. |
+| 12-26 | 5 km in één stuk (gepland 4; rondje afgemaakt). Eerste 1,5 km weinig pijn, daarna erger tot "ik wil stoppen" (een 4), niet veel verder. Misschien iets meer dan 12-25. Diep, bij de soleus richting voet, verspringend. Hamstring voelbaar maar nooit pijnlijk. Zakte daarna snel weg. Thuis op één been staan met gebogen knie en gewicht naar de voet: **links trilt het been sterk, rechts niet**; bij loslaten een korte stralende pijn. Ook dieper gevoel "rond het bot" (geen drukpijn gemeld). |
 | 12-25 | 4× 1 km met 2 min wandelen, rennen 5:45–5:50/km, geen koffie. Inwandelen 0–1. Rennen 3. Wandelpauzes: piekjes naar 4, als kramp. **Wandelen is erger dan rennen.** 10 min na afloop ~3, na 30–60 min niets meer, de rest van de dag niets. |
 
 ## Tests
@@ -74,6 +76,8 @@ Logboek en overdracht van de kuitklacht links. Bijgewerkt: 2026-12-25.
 - **Triggerpoints:** beide kuiten afgezocht met een roller, niets duidelijk.
 - **Kale plekken** op beide kuiten, op het dikste punt: wrijving van de broek, niet relevant.
 - **Geen zwelling**, geen roodheid of warmte.
+- **Eenbenige stand met gebogen knie** (12-26, na de run): links trilt, rechts niet; loslaten geeft korte pijn. Herhalen met frisse benen.
+- **Krachttraining** lokt niets uit (calf raises gebogen knie 3×19): pleit tegen een overbelaste soleus, sluit hem niet uit (hardlopen belast verend en snel).
 - **Nog niet gedaan:** gestrekt been heffen met de voet naar zich toe (tibialiszenuw), links tegenover rechts; tikken op het naaldjespunt en midden in de knieholte, nuchter; tikken achter het buitenste enkelknobbeltje (suralis).
 
 ## Hypotheses
