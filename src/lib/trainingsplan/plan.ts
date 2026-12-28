@@ -51,7 +51,6 @@ export const QUALITY_DAY_KM = 15;
 export const TAPER_QUALITY_DAY_KM = 12;
 
 export const RACES: Race[] = [
-  { date: '2026-12-31', name: '15 km', target: '< 56:00 (3:44/km)' },
   { date: '2027-01-24', name: 'Halve marathon', target: '< 1:20 (3:47/km)', isA: true },
   { date: '2027-02-07', name: 'Asselronde 25 km', target: '1:36:00 (3:50/km)' },
   { date: '2027-03-20', name: 'Marathon', target: '2:48 (3:59/km)', isA: true },
@@ -95,20 +94,33 @@ const ROWS: WeekRow[] = [
     ['do', 'Groep, 8 km in blokken op 3:52–3:58, hr < 172 (kerst: alleen)'],
     ['za', '28 km rustig'],
   ]],
-  [4, '2026-12-28', 107, true, [
-    ['di', '3×2 km op 3:52–3:58, hr < 172, pauze 2 min (wandelen mag)'],
-    ['do', '15 km, < 56:00 (3:44)', true],
-    ['za', '26 km rustig'],
+  // Blessure linkerkuit (content/blessure.md): weken 4–6 elke dag 5 km rustig, geen tempo, lange duurloop of wedstrijd.
+  [4, '2026-12-28', 35, false, [
+    ['ma', '5 km rustig'],
+    ['di', '5 km rustig'],
+    ['wo', '5 km rustig'],
+    ['do', '5 km rustig'],
+    ['vr', '5 km rustig'],
+    ['za', '5 km rustig'],
+    ['zo', '5 km rustig'],
   ]],
-  [5, '2027-01-04', 117, false, [
-    ['di', '2×5 km op 3:52–3:58, hr < 172, pauze 2 min (wandelen mag)'],
-    ['do', 'Groep, 10 km in blokken op 3:52–3:58, hr < 172'],
-    ['za', '28 km, laatste 5 km op 4:10'],
+  [5, '2027-01-04', 35, false, [
+    ['ma', '5 km rustig'],
+    ['di', '5 km rustig'],
+    ['wo', '5 km rustig'],
+    ['do', '5 km rustig'],
+    ['vr', '5 km rustig'],
+    ['za', '5 km rustig'],
+    ['zo', '5 km rustig'],
   ]],
-  [6, '2027-01-11', 118, false, [
-    ['di', '3×3 km op 3:52–3:58, hr < 172, pauze 2 min (wandelen mag)'],
-    ['do', 'Groep, 8 km in blokken op 3:52–3:58, hr < 172'],
-    ['za', '28 km met 3×3 km met de sub-3 groep (4:15–4:20), gels oefenen'],
+  [6, '2027-01-11', 35, false, [
+    ['ma', '5 km rustig'],
+    ['di', '5 km rustig'],
+    ['wo', '5 km rustig'],
+    ['do', '5 km rustig'],
+    ['vr', '5 km rustig'],
+    ['za', '5 km rustig'],
+    ['zo', '5 km rustig'],
   ]],
   [7, '2027-01-18', 99, true, [
     ['di', '3×2 km op 3:52–3:58, hr < 172, pauze 2 min (wandelen mag)'],
@@ -166,7 +178,6 @@ const ROWS: WeekRow[] = [
 ];
 
 export const DOUBLES: Record<number, Partial<Record<Weekday, number>>> = {
-  6: { zo: 5 },
   8: { zo: 6 },
   11: { wo: 3, zo: 7 },
   12: { wo: 7, zo: 8 },

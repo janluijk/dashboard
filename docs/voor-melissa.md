@@ -1,6 +1,6 @@
 # Dashboard: wat het over Jan bijhoudt
 
-Voor Melissa en haar werkers. Stand: 2026-12-21. Repo: `~/programming/dashboard`.
+Voor Melissa en haar werkers. Stand: 2026-12-28. Repo: `~/programming/dashboard`.
 
 ## Wat het is
 
@@ -26,9 +26,10 @@ Jans persoonlijke "hub": één Next.js-app op Vercel met een paar kleine project
 ## Onderwerpen en feiten die nu kloppen
 
 ### Hardlopen: marathonblok
-- Blok van 15 weken, start ma 2026-12-07. Nu (20 dec) einde week 2; week 3 begint 2026-12-21.
+- Blok van 15 weken, start ma 2026-12-07.
+- **Blessure linkerkuit (sinds eind nov), aangepast 2026-12-28:** weken 4–6 (ma 28 dec t/m zo 17 jan) elke dag 5 km rustig (5:00–5:20), 35 km/week. Tempo, lange duurlopen en de 15 km van 31 dec vervallen; kracht blijft (ma en za/zo). Vanaf 18 jan staat het oude plan nog; bijstellen op basis van de opbouw. Logboek en regels: `content/blessure.md`; opbouw: `~/programming/sandboxes/sandbox-hardlopen/opbouw.md`.
 - Doelen / wedstrijden (`RACES` in `plan.ts`):
-  - 2026-12-31: 15 km, < 56:00 (3:44/km)
+  - ~~2026-12-31: 15 km~~ vervallen (blessure)
   - 2027-01-24: halve marathon, < 1:20 (3:47/km), A-race
   - 2027-02-07: Asselronde 25 km (Apeldoorn), 1:36 (3:50/km)
   - 2027-03-20: **marathon, 2:48 (3:59/km)**, A-race
@@ -47,7 +48,7 @@ Jans persoonlijke "hub": één Next.js-app op Vercel met een paar kleine project
 - "Vandaag 18 reps in plaats van 17" past precies hierbij: de calf-raise-opbouw met +1 per sessie.
 
 ### Blessure en herstel
-- In de repo staat **geen knie- of meniscusblessure**. Wat er wel staat: zwakke/vermoeide kuiten (7 dec vroeg gestopt), kuitcapaciteit opbouwen en links-rechtsverschil wegwerken, en "kracht voor kuiten en heupen houdt het volume blessurevrij". Het woord "knie" komt alleen voor als "gestrekte/gebogen knie" in de calf raises. Waarschijnlijk was de spraakherkenning "kuit". Is het toch een knieblessure, dan is die nog niet vastgelegd.
+- **Kuitblessure links** sinds eind november: logboek, pijnschaal, regels en overdracht in `content/blessure.md` ("overdracht" = wat Jan soms "handoff" noemt). Krachttest: `content/krachttest.md`. Het plan staat 28 dec t/m 17 jan op elke dag 5 km rustig.
 - Hersteldata (live uit intervals.icu wellness): rusthartslag, HRV, slaap, fitness/vermoeidheid (CTL/ATL). Te zien in het hoofdstuk "Slaap & herstel" van `/trainingsplan`.
 - Slaapregels (`SLEEP` in `nutrition.ts`): vaste opstaattijd, geen cafeïne na 14:00, geen alcohol voor di/do/za, binnen een uur eten na de avondtraining.
 
@@ -68,7 +69,8 @@ Jans persoonlijke "hub": één Next.js-app op Vercel met een paar kleine project
 - **Echte runs, kracht, wellness**: intervals.icu, athlete `i728033`. API `https://intervals.icu/api/v1/athlete/<id>/activities|wellness|events?oldest=YYYY-MM-DD&newest=YYYY-MM-DD`, Basic auth met gebruiker `API_KEY` en wachtwoord `INTERVALS_API_KEY`. Code: `src/lib/trainingsplan/intervals.ts`. De key staat in Vercel-env, niet in de repo (er is lokaal geen `.env.local`).
 - **Afvinkregels**: `src/lib/trainingsplan/check.ts` (afstand ≥ 92%, reps binnen tempo, piek-eindhartslag < 172).
 - **Database** (Neon Postgres): alleen `users` (Strava-tokens) en schema `aotw` (album). Geen trainingsdata.
-- **Niet bijgehouden**: het aantal calf raises per sessie, blessures en pijn. Wil Jan dat vastleggen, dan moet er iets bij komen (bv. een logboek in `plan.ts` naast `SESSION_VERDICTS`, of een notitie in intervals.icu).
+- **Blessure en pijn**: `content/blessure.md` (logboek per run). Het aantal calf raises per sessie staat daar ook als stand.
+- **Geplande workouts in intervals.icu** (de afvinklijst op home) komen niet uit `plan.ts`; Jan zet ze zelf in intervals.icu. Verandert het plan, dan moeten die events apart mee.
 
 ## Trefwoorden die naar dit project wijzen
 
