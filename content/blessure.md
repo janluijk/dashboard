@@ -1,6 +1,6 @@
 # Blessure linkerkuit (december 2026)
 
-Logboek en overdracht van de kuitklacht links. Bijgewerkt: 2026-12-27.
+Logboek en overdracht van de kuitklacht links. Bijgewerkt: 2026-12-28.
 
 ## Overdracht voor een volgende sessie
 
@@ -68,6 +68,7 @@ Logboek en overdracht van de kuitklacht links. Bijgewerkt: 2026-12-27.
 | 12-22 | Fietstest binnen, half gedaan (blokken zwaar): geen klachten, geen piek. 30 min later een 2, en de hamstring links. |
 | 12-23 | 2,8 km in 6:17/km. Basis overdag 1–2. Rennen 2,5 → 3–3,5 na 400 m, stabiel. Na het stoppen 3–3,5. Verspringt: scheen, achilles, hamstring, vooral kuit. Afzetten lokt het uit, ook op de trap. Hard hinkelen gaat, daarna na ~5 min 1,5 → 2,5. Krachttraining lokt niets meer uit. |
 | 12-24 | Niet nuchter: duizend zachte naaldjes, "slaperig", diep binnenin, op 1/3 tot 1/2 onder de knie, als een schijf, straalt uit. Tiktest: niets. Voeten normaal. Slump links en rechts: alleen stijfheid aan beide kanten, geen bekend gevoel; later misschien iets meer. Nuchter is die plek niet te voelen. |
+| 12-28 | Geen run. Krachttraining thuis. Calf raises met gewicht: links even sterk of sterker dan rechts. Tenen vasthouden met licht gebogen knie en 15 kg rugzak: **links trilt veel meer, ook fris.** Het verschil zit in controle bij aanhouden, niet in kracht. |
 | 12-27 | 2,8 km in 5:10/km (korte dag, sneller dan gepland) op Adizero Evo SL. Pijn vrijwel gelijk aan eerdere runs, nog irritatie. Hartslag hoog voor dit tempo (conditie verloren na ziekte en weken weinig lopen). Loopt instabiel: moet zich concentreren om links en rechts gelijk te lopen; ook 12-26 al. |
 | 12-26 | 5 km in één stuk (gepland 4; rondje afgemaakt). Eerste 1,5 km weinig pijn, daarna iets erger maar op geen moment de wens om te stoppen (dus onder de 4), en niet verder oplopend. Misschien iets meer dan 12-25. Diep, bij de soleus richting voet, verspringend. Hamstring voelbaar maar nooit pijnlijk. Zakte daarna snel weg. Thuis op één been staan met gebogen knie en gewicht naar de voet: **links trilt het been sterk, rechts niet**; bij loslaten een korte stralende pijn. Ook dieper gevoel "rond het bot" (geen drukpijn gemeld). |
 | 12-25 | 4× 1 km met 2 min wandelen, rennen 5:45–5:50/km, geen koffie. Inwandelen 0–1. Rennen 3. Wandelpauzes: piekjes naar 4, als kramp. **Wandelen is erger dan rennen.** 10 min na afloop ~3, na 30–60 min niets meer, de rest van de dag niets. |
@@ -79,6 +80,7 @@ Logboek en overdracht van de kuitklacht links. Bijgewerkt: 2026-12-27.
 - **Kale plekken** op beide kuiten, op het dikste punt: wrijving van de broek, niet relevant.
 - **Geen zwelling**, geen roodheid of warmte.
 - **Eenbenige stand met gebogen knie** (12-26, na de run): links trilt, rechts niet; loslaten geeft korte pijn. Herhalen met frisse benen.
+- **Vasthouden met gebogen knie** (12-28, fris, 15 kg): links trilt veel meer, kracht in calf raises links ≥ rechts. Meetpunt voortaan: seconden tot het trillen begint, links tegenover rechts. Training: isometrisch vasthouden met gebogen knie, 3–4× per week, 4–5× 30–45 s, eerst lichter zodat het trillen beheersbaar is, dan langer, dan zwaarder.
 - **Stabiliteit** (12-27): tijdens het lopen voelt links instabiel en kost concentratie; past bij het trillen links. Advies: eenbenige balans en isometrische houdingen met gebogen knie toevoegen, op rustige dagen een stabielere schoen dan de Evo SL.
 - **Krachttraining** lokt niets uit (calf raises gebogen knie 3×19): pleit tegen een overbelaste soleus, sluit hem niet uit (hardlopen belast verend en snel).
 - **Nog niet gedaan:** gestrekt been heffen met de voet naar zich toe (tibialiszenuw), links tegenover rechts; tikken op het naaldjespunt en midden in de knieholte, nuchter; tikken achter het buitenste enkelknobbeltje (suralis).
