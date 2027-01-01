@@ -1,35 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { isReachable } from '@/lib/ide-bereikbaar';
 
 type State = 'checking' | 'on' | 'off';
 
-const TIMEOUT_MS = 4000;
 const RECHECK_MS = 30_000;
 // Fixed window name: opening the IDE twice jumps to the tab that is already open.
 const IDE_WINDOW = 'melissa-ide';
-
-/**
- * Is the pc reachable from this browser? A `no-cors` GET of /health: the browser sends no Origin
- * header with it, so the IDE's Host/Origin/Tailscale checks stay exactly as they are and nothing
- * on the IDE side needs to allow the hub. The response is opaque; we only learn "something
- * answered" (pc on, Tailscale on in this browser's device) or "network error" (pc off or no
- * Tailscale). Vercel never talks to the pc; this runs in Jan's browser only.
- */
-async function isReachable(ideUrl: string): Promise<boolean> {
-  try {
-    await fetch(`${ideUrl}/health`, {
-      mode: 'no-cors',
-      cache: 'no-store',
-      credentials: 'omit',
-      referrerPolicy: 'no-referrer',
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
-    return true;
-  } catch {
-    return false;
-  }
-}
 
 export function IdeStatus({ ideUrl }: { ideUrl: string | null }) {
   const [state, setState] = useState<State>('checking');
@@ -98,11 +76,12 @@ export function IdeStatus({ ideUrl }: { ideUrl: string | null }) {
         )}
       </Card>
       {state === 'off' && (
-        // Placeholder for the light Melissa (/melissa, step 4 of previews/vercel-hybride).
-        <div className="fx-rise rounded-3xl border border-dashed border-line p-5 text-center" style={{ '--delay': '120ms' } as React.CSSProperties}>
+        // Light Melissa: to-do and today's list without the pc (/melissa).
+        <a href="/melissa" className="fx-rise block rounded-3xl border border-accent/40 bg-surface p-6 text-center transition hover:bg-surface-strong" style={{ '--delay': '120ms' } as React.CSSProperties}>
           <p className="tracked text-muted">Lichte Melissa</p>
-          <p className="mt-1 text-sm text-muted">Komt hier: praten zonder pc.</p>
-        </div>
+          <p className="serif mt-2 text-3xl leading-none">Noteer een to-do →</p>
+          <p className="mt-2 text-sm text-muted">Lijst van vandaag, afvinken. Werkt zonder pc.</p>
+        </a>
       )}
     </div>
   );

@@ -26,6 +26,13 @@ export const PROJECTS: Project[] = [
     isZone: true,
   },
   {
+    slug: 'melissa',
+    title: 'Melissa',
+    description: 'Snel een to-do noteren en je dag zien, ook zonder pc.',
+    isPrivate: true,
+    isLive: true,
+  },
+  {
     slug: 'ide',
     title: 'IDE',
     description: 'Melissa en de werkers op je pc, als die aanstaat.',
